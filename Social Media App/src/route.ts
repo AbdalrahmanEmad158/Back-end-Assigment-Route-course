@@ -1,10 +1,9 @@
  import {Router} from "express"
+import { authRouter } from "./app/auth/auth.route"
 
 
 const appRouter = Router()
-appRouter.use("/auth")
-appRouter.use("/message")
-appRouter.use("/user")
-appRouter.use("/request")
+appRouter.use("/auth",authRouter)
+
 
 export default appRouter

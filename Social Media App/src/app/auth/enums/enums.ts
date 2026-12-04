@@ -3,10 +3,6 @@ export enum genderEnums {
     FEMALE = 1
 }
 
-export enum roleEnums {
-    USER = 0,
-    ADMIN = 1
-}
 
 export enum providerEnums {
     LOCAL = 0,

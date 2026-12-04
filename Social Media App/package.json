@@ -1,18 +1,35 @@
 {
-  "dependencies": {
-    "argon2": "^0.45.2",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "google-auth-library": "^11.3.4",
-    "ioredis": "^6.0.0",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.12.1",
-    "node-mailjet": "^6.0.11",
-    "nodemailer": "^10.6.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/jsonwebtoken": "^9.0.10"
-  }
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev": "cross-env NODE_ENV=dev node --watch .",
+        "start:dev": "cross-env NODE_ENV=dev node .",
+        "start:prod": "cross-env NODE_ENV=prod node .",
+        "testnginx": "cross-env NODE_ENV=testnginx node .",
+        "dev2": "tsx watch src/server.ts"
+    },
+    "dependencies": {
+        "argon2": "^0.45.2",
+        "cookie-parser": "^1.4.7",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "express-rate-limit": "^8.7.5",
+        "google-auth-library": "^11.3.4",
+        "helmet": "^8.3.0",
+        "ioredis": "^6.0.0",
+        "jsonwebtoken": "^9.0.3",
+        "mongoose": "^9.12.1",
+        "node-mailjet": "^6.0.11",
+        "nodemailer": "^10.6.0",
+        "rate-limit-redis": "^6.0.2",
+        "redis": "^6.4.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/cookie-parser": "^1.4.10",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/jsonwebtoken": "^9.0.10",
+        "tsx": "^4.23.15"
+    }
 }

@@ -1,6 +1,7 @@
 import nodemailer, { Transport ,Transporter,createTransport} from "nodemailer"
 import {env} from "../../lib/confiq/env"
 import { MailProvider } from "./mail.interface";
+import { logger } from "../logger/logger";
 interface INodeMailerConfig {
     host?: string;
     port?: number;
@@ -12,11 +13,13 @@ interface INodeMailerConfig {
   
 }
 
+
+
 export class nodeMailerProvider implements MailProvider{
    private client : Transporter
    private readonly fromEmail: string
 
-    constructor(config: any){
+    constructor(config: INodeMailerConfig){
         this.client = createTransport({
             host: config.host||"smtp.gmail.com",
             port: config.port||587,
@@ -30,6 +33,22 @@ export class nodeMailerProvider implements MailProvider{
         this.fromEmail = config.fromEmail
    
     }
+
+
+   nodeMailerConnection = async()=>{
+        try {
+  await  this.client.verify();
+  logger.info("Server is ready to take our messages");
+} catch (err) {
+ logger.error("Verification failed:", {
+      error: err instanceof Error ? err.message : String(err),
+    });
+
+            throw new Error("Mail connection failed", {
+                cause: err,
+            });
+    }
+}
 
    async sendEmail(emailTo :string,subject:string,html:string,TextPart:string)
    {

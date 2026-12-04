@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.maxLoginAttempts = exports.samePassword = exports.twoStepNotEnabled = exports.noRoleProvided = exports.invalidToken = exports.noTokenProvided = exports.invailedCreadintials = exports.invalidCode = exports.otpExpired = void 0;
+const error_1 = require("../../lib/error/error");
+exports.otpExpired = new error_1.AppError('OTP expired, please resend OTP', 404);
+exports.invalidCode = new error_1.AppError('invalid code', 400);
+//export const invalidPassword = new AppError('invalid password', 403 );
+exports.invailedCreadintials = new error_1.AppError('invailed email or password', 403);
+exports.noTokenProvided = new error_1.AppError('Token not provided', 401);
+exports.invalidToken = new error_1.AppError('invalid token or token expired', 400);
+exports.noRoleProvided = new error_1.AppError('No role provided', 403);
+exports.twoStepNotEnabled = new error_1.AppError('Two step verification is not enabled, please enable it first', 400);
+exports.samePassword = new error_1.AppError('New password must be different from current password', 400);
+exports.maxLoginAttempts = new error_1.AppError('You reached max login attempts, try again later', 429);

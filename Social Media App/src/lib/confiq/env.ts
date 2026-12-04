@@ -4,6 +4,9 @@ import { z } from 'zod';
 const schema = z.object({
   PORT: z.string().default('3000'),
   MONGODB_URL: z.string(),
+  ATLAS_USER:z.string(),
+  ATLAS_PASSWORD:z.string(),
+  ATLAS_DB_URL:z.string(),
 
   JWT_USER_ACCESS_SECRET: z.string(),
   JWT_ADMIN_ACCESS_SECRET: z.string(),
@@ -26,24 +29,22 @@ const schema = z.object({
   REDIS_CLOUDE_UPSTACH_URL: z.string().optional(),
 
   MAILJET_API_KEY: z.string(),
-  MAILJET_API_SECRET: z.string(),
+  MAILJET_SECRET_KEY: z.string(),
   MAILJET_FROM_EMAIL: z.string(),
   MAILJET_FROM_NAME: z.string(),
 
-
+ENCRYPTION_KEY_LENGTH:z.string().default('32'),
   ENCRYPTION_KEY:z.string(),
   IV_LENGTH:z.string().default('16'),
   SALT_ROUND:z.string().default('10'),
 
-  ATLAS_USER:z.string(),
-  ATLAS_PASSWORD:z.string(),
-  ATLAS_DB_URL:z.string(),
+  
 });
 
 const parsed = schema.parse(process.env);
 
 export const env = {
-  port: Number(parsed.PORT),
+  port: Number(parsed.PORT)||5000,
 
   db: {
     url: parsed.MONGODB_URL,
@@ -79,27 +80,29 @@ export const env = {
 
   redis: {
     host: parsed.REDIS_HOST,
-    port: Number(parsed.REDIS_PORT),
+    port: Number(parsed.REDIS_PORT)||6379,
     password: parsed.REDIS_PASSWORD,
     cloudUpstashUrl: parsed.REDIS_CLOUDE_UPSTACH_URL || '',
   },
 
   mailjet: {
     apiKey:   parsed.MAILJET_API_KEY || '',
-    apiSecret:  parsed.MAILJET_API_SECRET || '',
+    apiSecret:  parsed.MAILJET_SECRET_KEY || '',
     fromEmail:  parsed.MAILJET_FROM_EMAIL || '',
     fromName:  parsed.MAILJET_FROM_NAME || '',
   },
 
-  encryption: {
-    key: parsed.ENCRYPTION_KEY || '',
-    ivLength: Number(parsed.IV_LENGTH),
-    saltRound: Number(parsed.SALT_ROUND),
-  },
+ 
 
   security: {
-    encryptionKey: parsed.ENCRYPTION_KEY || '',
-    ivLength: Number(parsed.IV_LENGTH),
-    saltRound: Number(parsed.SALT_ROUND),
+       encryption:{
+        encryptionKeyLength: Number(parsed.ENCRYPTION_KEY_LENGTH)||32,
+        encryptionKey: parsed.ENCRYPTION_KEY || '',
+        ivLength: Number(parsed.IV_LENGTH)||16,
+    },
+    hashing: {
+      saltRound: Number(parsed.SALT_ROUND)|| 10,
+    }
   },
+ 
 };

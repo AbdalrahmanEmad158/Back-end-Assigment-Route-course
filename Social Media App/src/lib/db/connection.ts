@@ -1,31 +1,19 @@
 import mongoose from "mongoose";
+import { userModel } from "../../app/user/model/user.model.js";
+import { logger } from "../../pkg/logger/logger";
 import { env } from "../confiq/env";
-mongoose.connect(env.db.url  ||process.env.MONGODB_URL as string)
- 
-  
-   
 
+export async function connectDB(): Promise<void> {
+  const databaseUrl = env.db.atlas.url || env.db.url;
 
-
-
-/*
-import mongoose from "mongoose";
-import { env } from "../confiq/env";
-export const connectDB = async (/*app,port ) => {
   try {
-await mongoose.connect(env.db.url||process.env.MONGODB_URL as string);
-   // logger.info("DB connected");
-    //await userModel.syncIndexes()
-  /*
-    app.listen(port, () => {
-      logger.info(`Server is running on port ${port}`);
-    }
-) 
+    await mongoose.connect(databaseUrl);
+    await userModel.syncIndexes();
+    logger.info("MongoDB connected successfully");
+  } catch (error) {
+    logger.error("MongoDB connection failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw new Error("Failed to connect to MongoDB", { cause: error });
   }
-    catch (error) { 
-    //logger.error(error);
-      throw new Error("fail to connect database");
-  }
-};
-
-*/
+}

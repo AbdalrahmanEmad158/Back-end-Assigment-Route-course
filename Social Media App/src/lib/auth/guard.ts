@@ -2,15 +2,57 @@ import { AppError } from "../error/error";
 import jwt ,{JwtPayload}from "jsonwebtoken";
 import { env } from "../confiq/env";
 import { NextFunction, Request, Response } from "express";
+import { noTokenProvided } from "../../app/auth/errors";
+import { tokenTypesEnums } from "../enums/tokenTypes.Enums";
+import { decodeToken, verifyToken } from "../../app/auth/utils/token";
+import { redisGet } from "../cacheRedis/redis.srvices";
+import { userNotExist } from "../../app/user/errors";
+import { userModel } from "../../app/user/model/user.model";
+import { TUserPayload } from "../interface/userPayload.interface";
+import  userRepo  from "../../app/user/repository/user.repository";
 
-
-export function authGuard(req : Request, res:Response, next: NextFunction): void {
+export async function authGuard(req : Request, res:Response, next: NextFunction): Promise<void> {
   try {
     // logic of check token
 
-    const token = req.cookies.access_token;
-    if (!token) throw new AppError("Token not provided", 403);
-    req.user = jwt.verify(token, env.jwt.accessSecret) as JwtPayload;
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : authHeader;
+   
+    
+     const token = (req.cookies?.access_token || bearerToken || req.headers?.token) as string | undefined;
+   console.log(token,"tokenene")
+
+
+
+    if (!token) {
+throw noTokenProvided
+ }
+
+    const {data,JwtSecretKeyUse} = await decodeToken(token,tokenTypesEnums.ACCESS_TOKEN)
+
+
+
+const payload = verifyToken(token , JwtSecretKeyUse) as TUserPayload
+const isRevoked = await redisGet(`revoke_all_sessions_${payload.sub}`);
+if (isRevoked) {
+ throw new AppError("Account locked for security reasons, please login again", 401);
+}
+
+
+const user =await userRepo.findOneByIdDocument(payload.sub as string)
+ if (!user) {
+ throw  userNotExist
+ }
+ if (
+   payload.iat !== undefined &&
+   user.changeCredentialTime &&
+   payload.iat < user.changeCredentialTime.getTime() / 1000
+ ) {
+   throw new AppError("you make reset password please login again", 401);
+ }
+ 
+ req.user = user as TUserPayload;
+ req.accessTokenDecodedData = data ?? undefined;
     next();
   } catch (error) {
     next(error);

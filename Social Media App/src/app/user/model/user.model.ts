@@ -1,13 +1,15 @@
 import { HydratedDocument, model, Schema } from "mongoose";
-import { genderEnums, providerEnums, roleEnums } from "../../auth/enums/enums";
+import { genderEnums, providerEnums} from "../../auth/enums/enums";
 import { IUser } from "../iterfaces/user.interface";
+import { roleEnums } from "../../../lib/enums/role.enums";
 
 
 export type userDocument = HydratedDocument<IUser>
 
 
 
-const UserSchema = new Schema<IUser>({
+const UserSchema = new Schema<IUser>(
+    {
     firstName : {
         type: String,
         required: [true, "First name is required"],
@@ -41,6 +43,7 @@ const UserSchema = new Schema<IUser>({
      
         trim: true
     },
+
     phone: {
       type: String,
       /*
@@ -56,15 +59,18 @@ const UserSchema = new Schema<IUser>({
 
     provider : {
         type: Number,
-       
+
         enum :providerEnums,
         default: providerEnums.LOCAL
     },
+
     isVerified : {
         type: Boolean,
         default: false
     },
+
     dop :Date,
+
     gender: {
         type :  Number,
         enum : genderEnums,
@@ -76,6 +82,7 @@ const UserSchema = new Schema<IUser>({
         default : genderEnums.MALE
          */
     },
+
     role : {
         type : Number,
         enum : roleEnums,
@@ -94,17 +101,22 @@ const UserSchema = new Schema<IUser>({
         type: Boolean,
         default: false  
     },
-    twoStepVerfication :{ 
+
+    twoStepVerfication :
+    { 
         type: Boolean,
-        default: false  },
+        default: false  
+    },
+
     profilePicPath: String,
-coverImagePaths: [String],
-cvPath: String,
+    coverImagePaths: [String],
+    cvPath: String,
+    changeCredentialTime: Date
 
 },
 
 {
-    timestamps: true,
+     timestamps: true,
      virtuals : {
         fullName :{get(this : IUser)
             {
@@ -120,8 +132,8 @@ cvPath: String,
   
    // strict : true, strictQuery : true, validateBeforeSave : true,   => by default
    //optimisticConcurrency : true
-},
-);
+}
+)
 
 
 

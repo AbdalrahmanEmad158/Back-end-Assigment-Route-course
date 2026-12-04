@@ -9,8 +9,9 @@ import { userDocument, userModel } from "../model/user.model";
         super(userModel);
     }
    
-    async findByEmail(email: string): Promise< userDocument| null> {
-        return userModel.findOne({ email });   
+    async findUserByEmail(email: string): Promise< userDocument| null> {
+        return userModel.findOne({ email }); 
+        //  return this.findOneDocument({ email });   
     }
 }
 

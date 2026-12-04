@@ -1,16 +1,16 @@
 import { MailJetProvider } from "../../pkg/email/mailjet";
 import { nodeMailerProvider } from "../../pkg/email/nodeMailer";
-import { env as envConfig } from "../confiq/env.js";
+import { env} from "../confiq/env";
 
 export const initMailJet =new MailJetProvider({
-    apiKey: envConfig.mailjet.apiKey,
-    apiSecret: envConfig.mailjet.apiSecret,
-    fromEmail: envConfig.mailjet.fromEmail,
-        fromName: envConfig.mailjet.fromName,
+    apiKey: env.mailjet.apiKey,
+    apiSecret: env.mailjet.apiSecret,
+    fromEmail: env.mailjet.fromEmail,
+        fromName: env.mailjet.fromName,
     })
 
     export const initnodemailer = new nodeMailerProvider({
-        
-        user: process.env.MAIL_USER||envConfig.nodeMailer.user,
-        pass: process.env.MAIL_PASS||envConfig.nodeMailer.password,
+        fromEmail:  `"Ngl Team" <${process.env.MAIL_USER||env.nodeMailer.user}>`,
+        user: process.env.MAIL_USER||env.nodeMailer.user,
+        pass: process.env.MAIL_PASS||env.nodeMailer.password,
     })

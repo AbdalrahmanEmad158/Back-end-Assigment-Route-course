@@ -7,6 +7,7 @@ export interface RegisterDto {
   password: string;
   phone?: string;
   gender?: genderEnums;
+  dop?: Date;
 }
 
 export interface LoginDto {
@@ -44,4 +45,17 @@ export interface ResetPasswordDto {
 export interface LogoutDto {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface BaseCodeToSendOtp {
+ email:string,
+ condition:any
+}
+
+
+export interface BaseCodeToUseOtp {
+ email:string,
+ code:string,
+ condition:any,
+ factory:any
 }

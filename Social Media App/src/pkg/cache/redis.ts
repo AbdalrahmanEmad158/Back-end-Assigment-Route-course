@@ -13,7 +13,7 @@ export class RedisCacheProvider implements ICacheProvider {
     {
         this.client = new Redis({
             
-           
+           host: config.host,
             port: config.port,
             password: config.password,
             lazyConnect: true,

@@ -1,0 +1,30 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.authRouter = void 0;
+const express_1 = require("express");
+const auth_controller_1 = __importDefault(require("./controller/auth.controller"));
+const guard_1 = require("../../lib/auth/guard");
+const decodeRefreshToken_1 = require("../../lib/auth/decodeRefreshToken");
+const invalidateCache_1 = require("../../lib/cache/invalidateCache");
+const idEmpotency_1 = __importDefault(require("../../lib/idEmpotency/idEmpotency"));
+const time_1 = require("../../pkg/utils/time");
+exports.authRouter = (0, express_1.Router)();
+exports.authRouter.post("/register", (0, invalidateCache_1.invalidateCache)("GET:/api/user/getUsers"), auth_controller_1.default.register);
+exports.authRouter.patch("/verify-account", auth_controller_1.default.verifyAccounr);
+exports.authRouter.patch("/enable-To-Step-Vefication", auth_controller_1.default.enableToStepVefication);
+exports.authRouter.post("/login", auth_controller_1.default.logIn);
+exports.authRouter.post("/verify-Code-To-Login", auth_controller_1.default.verifyCodeToLogin);
+exports.authRouter.post("/send-otp", auth_controller_1.default.sendOtp);
+exports.authRouter.post("/send-otp-verify", auth_controller_1.default.sendOtpVerify);
+exports.authRouter.patch("/reset-password", (0, idEmpotency_1.default)((0, time_1.toSecounds)(1, 'd')) /*
+,invalidateCache("GET:/api/user/getUsers")   مش هعملها لاني لما بعرض ال users اكييييد مش بعرض ال password*/, auth_controller_1.default.resetPassword);
+exports.authRouter.patch("/login-with-google", auth_controller_1.default.loginWithGoogle);
+exports.authRouter.post("/gmail/login", auth_controller_1.default.loginWithGoogle);
+exports.authRouter.post("/gmail/login", auth_controller_1.default.loginWithGoogle);
+exports.authRouter.post("/refresh-token", auth_controller_1.default.refreshToken);
+exports.authRouter.post("/logout", guard_1.authGuard, decodeRefreshToken_1.decodeRefreshMiddleWare, auth_controller_1.default.logout);
+exports.authRouter.post("/logout-from-all-device", guard_1.authGuard, auth_controller_1.default.logoutFromAllDevice);
+exports.authRouter.post("/change-password", guard_1.authGuard, auth_controller_1.default.changePassword);

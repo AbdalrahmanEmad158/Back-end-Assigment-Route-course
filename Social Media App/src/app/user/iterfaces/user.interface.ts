@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
-import { genderEnums, providerEnums, roleEnums } from "../../auth/enums/enums";
+import { genderEnums, providerEnums } from "../../auth/enums/enums";
+import { roleEnums } from "../../../lib/enums/role.enums";
 
 export interface IUser {
     _id?: Types.ObjectId;
@@ -18,4 +19,5 @@ export interface IUser {
     profilePicPath?: string;
     coverImagePaths?: string[];
     cvPath?: string;
+     changeCredentialTime?: Date
 }
