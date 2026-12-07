@@ -83,7 +83,7 @@ class AuthService {
         expiresAt : new Date(Date.now()+ timeUtility.toMs("5","m") )
        })
          */
-        await this.mailProvider.sendEmail(baseCodeToSendOtp.email, "رمز التحقق الخاص بحسابك في Ngl", `مرحباً بك! رمز التحقق الخاص بك هو: ${OtpCode}. هذا الرمز صال لمدة 5 دقائق.`, `
+        await this.mailProvider.send(baseCodeToSendOtp.email, "رمز التحقق الخاص بحسابك في Ngl", `مرحباً بك! رمز التحقق الخاص بك هو: ${OtpCode}. هذا الرمز صال لمدة 5 دقائق.`, `
     <div style="font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
       <h2 style="color: #333;">مرحباً بك في Ngl</h2>
       <p>شكراً لتسجيلك معنا. استخدم رمز التحقق التالي لإكمال عملية التسجيل:</p>

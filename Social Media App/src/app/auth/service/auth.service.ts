@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
 import { initnodemailer } from "../../../lib/email/init";
 import { AppError } from "../../../lib/error/error";
-import { MailProvider } from "../../../pkg/email/mail.interface";
+import { INotificationProvider } from "../../../pkg/notify/notify.interface";
 import { toSecounds } from "../../../pkg/utils/time";
 import * as userErrors from "../../user/errors";
 import userRepository, {
@@ -39,7 +39,7 @@ export class AuthService {
   private twoStepVerificationKey: string = "2-step-verification:";
   private sendOtpKey: string = "otp:";
   private readonly userRepository: UserRepository = userRepository;
-  private readonly mailProvider: MailProvider;
+  private readonly mailProvider: INotificationProvider;
 
   constructor() {
     this.mailProvider = initnodemailer;
@@ -73,7 +73,7 @@ export class AuthService {
    })
      */
 
-    await this.mailProvider.sendEmail(
+    await this.mailProvider.send(
       baseCodeToSendOtp.email,
       "رمز التحقق الخاص بحسابك في Ngl",
       `مرحباً بك! رمز التحقق الخاص بك هو: ${OtpCode}. هذا الرمز صال لمدة 5 دقائق.`,

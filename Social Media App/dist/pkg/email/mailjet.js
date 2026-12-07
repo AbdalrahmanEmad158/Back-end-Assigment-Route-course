@@ -17,7 +17,7 @@ class MailJetProvider {
         this.fromEmail = config.fromEmail;
         this.fromName = config.fromName;
     }
-    async sendEmail(to, subject, html, TextPart) {
+    async send(to, subject, html, TextPart) {
         await this.client.post('send', { version: 'v3.1' }).request({
             Messages: [
                 {

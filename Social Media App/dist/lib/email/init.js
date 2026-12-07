@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.initnodemailer = exports.initMailJet = void 0;
-const mailjet_1 = require("../../pkg/email/mailjet");
-const nodeMailer_1 = require("../../pkg/email/nodeMailer");
+const mailjet_1 = require("../../pkg/notify/mailjet");
+const nodeMailer_1 = require("../../pkg/notify/nodeMailer");
 const env_1 = require("../confiq/env");
 exports.initMailJet = new mailjet_1.MailJetProvider({
     apiKey: env_1.env.mailjet.apiKey,

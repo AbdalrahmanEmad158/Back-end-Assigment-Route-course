@@ -34,7 +34,7 @@ class nodeMailerProvider {
             });
         }
     };
-    async sendEmail(emailTo, subject, html, TextPart) {
+    async send(emailTo, subject, html, TextPart) {
         this.client.sendMail({
             from: this.fromEmail,
             to: emailTo,

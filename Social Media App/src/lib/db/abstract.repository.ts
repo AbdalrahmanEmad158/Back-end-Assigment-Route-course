@@ -1,4 +1,4 @@
-import { DeleteResult, HydratedDocument, Model ,QueryFilter,QueryOptions,Types} from "mongoose";
+import { DeleteResult, HydratedDocument, Model ,QueryFilter,QueryOptions,Types, UpdateQuery} from "mongoose";
 export abstract class AbstractRepository<T> {
 
    protected constructor(protected readonly model : Model<T>) {
@@ -11,7 +11,7 @@ export abstract class AbstractRepository<T> {
         return this.model.create(data) 
     }
 
-   async findOneAndUpdateDocument(filter:QueryFilter<T>, newData: Partial<T>, options: QueryOptions<T>={returnDocument :"after" , runValidators:true }) :Promise<HydratedDocument<T> | null>
+   async findOneAndUpdateDocument(filter:QueryFilter<T>, newData: UpdateQuery<T>, options: QueryOptions<T>={returnDocument :"after" , runValidators:true }) :Promise<HydratedDocument<T> | null>
      {
         return this.model.findOneAndUpdate(filter, newData, options );
     }

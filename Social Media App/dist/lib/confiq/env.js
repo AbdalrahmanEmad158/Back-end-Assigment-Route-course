@@ -31,6 +31,22 @@ const schema = zod_1.z.object({
     ENCRYPTION_KEY: zod_1.z.string(),
     IV_LENGTH: zod_1.z.string().default('16'),
     SALT_ROUND: zod_1.z.string().default('10'),
+    S3_REGION: zod_1.z.string(),
+    S3_BUCKET_NAME: zod_1.z.string(),
+    S3_ACCESS_KEY: zod_1.z.string(),
+    S3_SECRET_KEY: zod_1.z.string(),
+    S3_REGION3: zod_1.z.string(),
+    S3_BUCKET_NAME3: zod_1.z.string(),
+    S3_ACCESS_KEY3: zod_1.z.string(),
+    S3_SECRET_KEY3: zod_1.z.string(),
+    S3_REGION4: zod_1.z.string(),
+    S3_BUCKET_NAME4: zod_1.z.string(),
+    S3_ACCESS_KEY4: zod_1.z.string(),
+    S3_SECRET_KEY4: zod_1.z.string(),
+    S3_REGION5: zod_1.z.string(),
+    S3_BUCKET_NAME5: zod_1.z.string(),
+    S3_ACCESS_KEY5: zod_1.z.string(),
+    S3_SECRET_KEY5: zod_1.z.string(),
 });
 const parsed = schema.parse(process.env);
 exports.env = {
@@ -82,4 +98,32 @@ exports.env = {
             saltRound: Number(parsed.SALT_ROUND) || 10,
         }
     },
+    aws: {
+        s3: {
+            g2: {
+                region: parsed.S3_REGION,
+                bucketName: parsed.S3_BUCKET_NAME,
+                accessKey: parsed.S3_ACCESS_KEY,
+                secretKey: parsed.S3_SECRET_KEY,
+            },
+            g3: {
+                region: parsed.S3_REGION3,
+                bucketName: parsed.S3_BUCKET_NAME3,
+                accessKey: parsed.S3_ACCESS_KEY3,
+                secretKey: parsed.S3_SECRET_KEY3,
+            },
+            g4: {
+                region: parsed.S3_REGION4,
+                bucketName: parsed.S3_BUCKET_NAME4,
+                accessKey: parsed.S3_ACCESS_KEY4,
+                secretKey: parsed.S3_SECRET_KEY4,
+            },
+            g5: {
+                region: parsed.S3_REGION5,
+                bucketName: parsed.S3_BUCKET_NAME5,
+                accessKey: parsed.S3_ACCESS_KEY5,
+                secretKey: parsed.S3_SECRET_KEY5,
+            }
+        }
+    }
 };

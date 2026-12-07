@@ -1,6 +1,6 @@
 import nodemailer, { Transport ,Transporter,createTransport} from "nodemailer"
 import {env} from "../../lib/confiq/env"
-import { MailProvider } from "./mail.interface";
+import { INotificationProvider } from "./notify.interface";
 import { logger } from "../logger/logger";
 interface INodeMailerConfig {
     host?: string;
@@ -15,7 +15,7 @@ interface INodeMailerConfig {
 
 
 
-export class nodeMailerProvider implements MailProvider{
+export class nodeMailerProvider implements INotificationProvider{
    private client : Transporter
    private readonly fromEmail: string
 
@@ -50,7 +50,7 @@ export class nodeMailerProvider implements MailProvider{
     }
 }
 
-   async sendEmail(emailTo :string,subject:string,html:string,TextPart:string)
+   async send(emailTo :string,subject:string,html:string,TextPart:string)
    {
      this.client.sendMail({
         from: this.fromEmail,

@@ -39,6 +39,27 @@ ENCRYPTION_KEY_LENGTH:z.string().default('32'),
   SALT_ROUND:z.string().default('10'),
 
   
+  S3_REGION: z.string(),
+  S3_BUCKET_NAME: z.string(),
+  S3_ACCESS_KEY: z.string(),
+  S3_SECRET_KEY: z.string(),
+
+   S3_REGION3: z.string(),
+  S3_BUCKET_NAME3: z.string(),
+  S3_ACCESS_KEY3: z.string(),
+  S3_SECRET_KEY3: z.string(),
+
+
+   S3_REGION4: z.string(),
+  S3_BUCKET_NAME4: z.string(),
+  S3_ACCESS_KEY4: z.string(),
+  S3_SECRET_KEY4: z.string(),
+
+   S3_REGION5: z.string(),
+  S3_BUCKET_NAME5: z.string(),
+  S3_ACCESS_KEY5: z.string(),
+  S3_SECRET_KEY5: z.string(),
+
 });
 
 const parsed = schema.parse(process.env);
@@ -104,5 +125,34 @@ export const env = {
       saltRound: Number(parsed.SALT_ROUND)|| 10,
     }
   },
+
+  aws:{
+    s3: {
+    g2:{
+      region: parsed.S3_REGION,
+      bucketName: parsed.S3_BUCKET_NAME,
+      accessKey: parsed.S3_ACCESS_KEY,
+      secretKey: parsed.S3_SECRET_KEY,
+    },
+    g3:{
+      region: parsed.S3_REGION3,
+      bucketName: parsed.S3_BUCKET_NAME3,
+      accessKey: parsed.S3_ACCESS_KEY3,
+      secretKey: parsed.S3_SECRET_KEY3,
+    },
+    g4:{
+      region: parsed.S3_REGION4,
+      bucketName: parsed.S3_BUCKET_NAME4,
+      accessKey: parsed.S3_ACCESS_KEY4,
+      secretKey: parsed.S3_SECRET_KEY4,
+    },
+    g5:{
+      region: parsed.S3_REGION5,
+      bucketName: parsed.S3_BUCKET_NAME5,
+      accessKey: parsed.S3_ACCESS_KEY5,
+      secretKey: parsed.S3_SECRET_KEY5,
+    }
+  }
+  }
  
 };
