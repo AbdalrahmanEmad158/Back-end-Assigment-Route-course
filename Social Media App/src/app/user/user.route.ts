@@ -1,12 +1,15 @@
 
 
 import { Router } from "express";
-import userController from "./controller/user.controller";
 import { authGuard } from "../../lib/auth/guard"; 
 import { multerUploadSingleFile } from "../../lib/media/multer";
+import container from "../../lib/di/container"
+import { TOKENS } from "../../lib/di/tokens";
+import { UserController } from "./controller/user.controller";
 
+
+const userController = container.resolve<UserController>(TOKENS.UserController)
 export const userRouter: Router = Router();
-
 userRouter.patch(
   '/upload-profile-pic',
   authGuard,

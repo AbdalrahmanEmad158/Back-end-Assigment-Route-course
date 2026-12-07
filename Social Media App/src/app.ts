@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import express from "express";
 import cookieParser from'cookie-parser';
 import appRouter from "./route";

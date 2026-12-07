@@ -5,7 +5,7 @@ import { AppError } from "../../../lib/error/error";
 import { INotificationProvider } from "../../../pkg/notify/notify.interface";
 import { toSecounds } from "../../../pkg/utils/time";
 import * as userErrors from "../../user/errors";
-import userRepository, {
+import  {
   UserRepository,
 } from "../../user/repository/user.repository";
 import { userDocument } from "../../user/model/user.model";
@@ -34,15 +34,20 @@ import {
 } from "../../../lib/cacheRedis/redis.srvices";
 import { encrypt } from "../../../lib/utils/encryption/encryption";
 import { tokenTypesEnums } from "../../../lib/enums/tokenTypes.Enums";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens";
 
+@injectable()
 export class AuthService {
-  private twoStepVerificationKey: string = "2-step-verification:";
+  /*
+   private twoStepVerificationKey: string = "2-step-verification:";
   private sendOtpKey: string = "otp:";
-  private readonly userRepository: UserRepository = userRepository;
-  private readonly mailProvider: INotificationProvider;
+   */
 
-  constructor() {
-    this.mailProvider = initnodemailer;
+  constructor(@inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
+ @inject(TOKENS.NodeMailerProvider) private readonly mailProvider : INotificationProvider
+) {
+  
   }
 
   baseCodeToSendOtp = async (baseCodeToSendOtp: BaseCodeToSendOtp) => {
@@ -520,4 +525,3 @@ if (tokenExpiryDate > currentDate) {
   };
 }
 
-export default new AuthService();

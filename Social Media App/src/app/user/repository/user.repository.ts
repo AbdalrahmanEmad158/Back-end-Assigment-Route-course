@@ -2,7 +2,9 @@ import { HydratedDocument } from "mongoose";
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
 import { IUser } from "../iterfaces/user.interface";
 import { userDocument, userModel } from "../model/user.model";
+import { injectable } from "tsyringe";
 
+@injectable()
  export class UserRepository extends AbstractRepository<IUser> {
  
     constructor() {
@@ -15,4 +17,4 @@ import { userDocument, userModel } from "../model/user.model";
     }
 }
 
-export default new UserRepository();
+

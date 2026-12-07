@@ -10,7 +10,9 @@ const tokenTypes_Enums_1 = require("../enums/tokenTypes.Enums");
 const token_1 = require("../../app/auth/utils/token");
 const redis_srvices_1 = require("../cacheRedis/redis.srvices");
 const errors_2 = require("../../app/user/errors");
-const user_repository_1 = __importDefault(require("../../app/user/repository/user.repository"));
+const container_1 = __importDefault(require("../di/container"));
+const tokens_1 = require("../di/tokens");
+const userRepo = container_1.default.resolve(tokens_1.TOKENS.UserRepository);
 async function authGuard(req, res, next) {
     try {
         // logic of check token
@@ -27,7 +29,7 @@ async function authGuard(req, res, next) {
         if (isRevoked) {
             throw new error_1.AppError("Account locked for security reasons, please login again", 401);
         }
-        const user = await user_repository_1.default.findOneByIdDocument(payload.sub);
+        const user = await userRepo.findOneByIdDocument(payload.sub);
         if (!user) {
             throw errors_2.userNotExist;
         }

@@ -1,11 +1,15 @@
 import { ICloudProvider } from "../../../pkg/cloud/cloud.interface";
 import { s3CloudProvider,s3CloudProvide3, s3CloudProvide4 } from "../../../lib/cloud/init";
-import userRepository, { UserRepository } from "../repository/user.repository";
+import  { UserRepository } from "../repository/user.repository";
 import fs from "node:fs";
 import { AppError } from "../../../lib/error/error";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens";
+
+@injectable()
 export class UserService{
-    private readonly userRepository: UserRepository = userRepository;
-    private readonly cloudProvider : ICloudProvider = s3CloudProvide4
+    constructor(@inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
+                @inject(TOKENS.CloudProvider) private readonly cloudProvider : ICloudProvider){}
 
 
    
@@ -42,5 +46,3 @@ export class UserService{
     }
 
 } 
-
-export default new UserService()

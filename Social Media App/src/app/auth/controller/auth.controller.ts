@@ -1,14 +1,17 @@
 import { NextFunction,Request,Response } from "express";
-import authService ,{AuthService} from "../service/auth.service";
+import {AuthService} from "../service/auth.service";
 import validateBody from "../../../lib/validation/validation";
 import * as authDto from "../dto/dto.zod";
 import { setCookies } from "../utils/token";
 import { userDocument } from "../../user/model/user.model";
 import { TUserPayload } from "../../../lib/interface/userPayload.interface";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens";
 
-class AuthController {
-    private authService:AuthService=authService
-    constructor() {
+@injectable()
+export class AuthController {
+    
+    constructor(@inject(TOKENS.AuthService) private authService:AuthService) {
        // this.register = this.register.bind(this)
         
     }
@@ -214,4 +217,3 @@ loginWithGoogle = async(req:Request, res:Response, next:NextFunction)=>{
     }
 
 }
-export default new AuthController()

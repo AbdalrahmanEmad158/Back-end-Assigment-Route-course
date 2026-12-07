@@ -1,6 +1,11 @@
 import { NextFunction,Request,Response } from "express";
 import { redisDel } from "../cacheRedis/redis.srvices";
-import { cacheProvider } from "./init";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "..//di/tokens";
+import container from "..//di/container";
+import { ICacheProvider } from "../../pkg/cache/cache.interface";
+
+const cacheProvider = container.resolve<ICacheProvider>(TOKENS.CacheProvider)
 
 export function invalidateCache(key:string) {
     return async (req:Request, res:Response, next:NextFunction) => {

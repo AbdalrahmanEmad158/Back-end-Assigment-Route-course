@@ -9,7 +9,11 @@ import { redisGet } from "../cacheRedis/redis.srvices";
 import { userNotExist } from "../../app/user/errors";
 import { userModel } from "../../app/user/model/user.model";
 import { TUserPayload } from "../interface/userPayload.interface";
-import  userRepo  from "../../app/user/repository/user.repository";
+import container from "../di/container"
+import { TOKENS } from "../di/tokens";
+import { UserRepository } from "../../app/user/repository/user.repository";
+
+const userRepo = container.resolve<UserRepository>(TOKENS.UserRepository)
 
 export async function authGuard(req : Request, res:Response, next: NextFunction): Promise<void> {
   try {

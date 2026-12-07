@@ -1,10 +1,15 @@
 import { Router } from "express";
-import authController from "./controller/auth.controller";
+
 import { authGuard} from "../../lib/auth/guard";
 import { decodeRefreshMiddleWare} from "../../lib/auth/decodeRefreshToken";
 import { invalidateCache } from "../../lib/cache/invalidateCache";
 import idEmpotency from "../../lib/idEmpotency/idEmpotency";
 import { toSecounds } from "../../pkg/utils/time";
+import container from "../../lib/di/container"
+import { TOKENS } from "../../lib/di/tokens";
+import { AuthController } from "./controller/auth.controller";
+
+const authController = container.resolve<AuthController>(TOKENS.AuthController)
 
 export const authRouter = Router();
 authRouter.post("/register",invalidateCache("GET:/api/user/getUsers"),authController.register)
