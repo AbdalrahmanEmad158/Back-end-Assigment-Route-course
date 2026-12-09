@@ -33,7 +33,8 @@ exports.verifyCodeToLogin = zod_1.default.object({
 });
 exports.loginDto = zod_1.default.object({
     email: zod_1.default.email().toLowerCase().trim().min(1),
-    password: zod_1.default.string().min(8).max(20).regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).trim()
+    password: zod_1.default.string().min(8).max(20).regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).trim(),
+    fcmToken: zod_1.default.string(),
 });
 exports.sendOtpDto = zod_1.default.object({
     email: zod_1.default.email().toLowerCase().trim().min(1),

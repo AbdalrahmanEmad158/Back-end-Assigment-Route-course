@@ -24,9 +24,11 @@ const tokens_1 = require("../../../lib/di/tokens");
 let UserService = class UserService {
     userRepository;
     cloudProvider;
-    constructor(userRepository, cloudProvider) {
+    fireBaseProvider;
+    constructor(userRepository, cloudProvider, fireBaseProvider) {
         this.userRepository = userRepository;
         this.cloudProvider = cloudProvider;
+        this.fireBaseProvider = fireBaseProvider;
     }
     uploadProfilePicture = async (file, userId) => {
         const buffer = node_fs_1.default.readFileSync(file.path);
@@ -53,11 +55,32 @@ let UserService = class UserService {
         }
         return;
     };
+    getFcmToken = async (fcmToken, userId) => {
+        const user = await this.userRepository.findOneDocument({ _id: userId });
+        if (!user) {
+            throw new Error("User not found");
+        }
+        this.userRepository.findOneAndUpdateDocument({ _id: user._id }, { $addToSet: { FCMTokens: fcmToken } });
+        return "success save token";
+    };
+    sendNotification = async (userId, title, body) => {
+        const user = await this.userRepository.findOneDocument({ _id: userId });
+        if (!user) {
+            throw new Error("User not found");
+        }
+        if (!user.FCMTokens?.[0]) {
+            throw new error_1.AppError("there is no fcm token assign to this user", 400);
+        }
+        console.log("test : ", user?.FCMTokens[0]);
+        await this.fireBaseProvider.send(user?.FCMTokens[0], title, body);
+        return "succes send notification";
+    };
 };
 exports.UserService = UserService;
 exports.UserService = UserService = __decorate([
     (0, tsyringe_1.injectable)(),
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.CloudProvider)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object])
+    __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.FirebaseProvider)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object])
 ], UserService);

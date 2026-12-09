@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
-import { initnodemailer } from "../../../lib/email/init";
+import { initnodemailer } from "../../../lib/notification/init";
 import { AppError } from "../../../lib/error/error";
 import { INotificationProvider } from "../../../pkg/notify/notify.interface";
 import { toSecounds } from "../../../pkg/utils/time";
@@ -36,6 +36,7 @@ import { encrypt } from "../../../lib/utils/encryption/encryption";
 import { tokenTypesEnums } from "../../../lib/enums/tokenTypes.Enums";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
+import { FirebaseProvider } from "../../../pkg/notify/firebase";
 
 @injectable()
 export class AuthService {
@@ -45,7 +46,8 @@ export class AuthService {
    */
 
   constructor(@inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
- @inject(TOKENS.NodeMailerProvider) private readonly mailProvider : INotificationProvider
+ @inject(TOKENS.NodeMailerProvider) private readonly mailProvider : INotificationProvider,
+ @inject(TOKENS.FirebaseProvider) private readonly fireBaseProvider:FirebaseProvider
 ) {
   
   }
@@ -228,7 +230,7 @@ const otpExist = await otpRepo.getOtpByEmail(email)
     });
   };
 
-  logIn = async (email: string, password: string) => {
+  logIn = async (email: string, password: string,fcmToken:string) => {
     const attemptsKey = `login-triles:${email}`;
 
     let cashedTrails = await redisGet(attemptsKey);
@@ -280,8 +282,9 @@ const otpExist = await otpRepo.getOtpByEmail(email)
       });
       return;
     }
-
+this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCMTokens:fcmToken}})
     await redisDel(`revoke_all_sessions_${userExist._id}`);
+    // this.fireBaseProvider.send(fcmToken,"social app","welcome back")
     return generateAuthTokens(userExist);
   };
 

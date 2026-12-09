@@ -12,7 +12,7 @@ const logger_1 = require("./pkg/logger/logger");
 const connection_1 = require("./lib/db/connection");
 const env_1 = require("./lib/confiq/env");
 const redisClient_1 = require("./lib/cacheRedis/redisClient");
-const init_1 = require("./lib/email/init");
+const init_1 = require("./lib/notification/init");
 const app = (0, app_1.createApp)();
 const server = node_http_1.default.createServer(app);
 async function startServer() {

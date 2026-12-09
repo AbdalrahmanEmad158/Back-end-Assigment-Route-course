@@ -10,7 +10,7 @@ import { logger } from "./pkg/logger/logger";
 import { connectDB } from "./lib/db/connection";
 import {env} from "./lib/confiq/env";
 import { redisConnection } from "./lib/cacheRedis/redisClient";
-import {initnodemailer} from "./lib/email/init";
+import {initnodemailer} from "./lib/notification/init";
 
 const app = createApp();
 

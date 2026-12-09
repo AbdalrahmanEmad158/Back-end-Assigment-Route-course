@@ -36,8 +36,9 @@ export const verifyCodeToLogin =z.object({
 
 export const loginDto =z.object({
     email : z.email().toLowerCase().trim().min(1),
-     password:z.string().min(8).max(20).regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).trim()
-})
+    password:z.string().min(8).max(20).regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).trim(),
+       fcmToken : z.string(),
+    })
 
 
 export const sendOtpDto =z.object({

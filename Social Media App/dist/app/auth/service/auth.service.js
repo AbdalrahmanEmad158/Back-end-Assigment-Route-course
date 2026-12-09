@@ -64,16 +64,19 @@ const encryption_1 = require("../../../lib/utils/encryption/encryption");
 const tokenTypes_Enums_1 = require("../../../lib/enums/tokenTypes.Enums");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
+const firebase_1 = require("../../../pkg/notify/firebase");
 let AuthService = class AuthService {
     userRepository;
     mailProvider;
+    fireBaseProvider;
     /*
      private twoStepVerificationKey: string = "2-step-verification:";
     private sendOtpKey: string = "otp:";
      */
-    constructor(userRepository, mailProvider) {
+    constructor(userRepository, mailProvider, fireBaseProvider) {
         this.userRepository = userRepository;
         this.mailProvider = mailProvider;
+        this.fireBaseProvider = fireBaseProvider;
     }
     baseCodeToSendOtp = async (baseCodeToSendOtp) => {
         const userExist = await this.userRepository.findUserByEmail(baseCodeToSendOtp.email);
@@ -214,7 +217,7 @@ let AuthService = class AuthService {
             },
         });
     };
-    logIn = async (email, password) => {
+    logIn = async (email, password, fcmToken) => {
         const attemptsKey = `login-triles:${email}`;
         let cashedTrails = await (0, redis_srvices_1.redisGet)(attemptsKey);
         console.log(cashedTrails, "cashedTrails");
@@ -251,7 +254,9 @@ let AuthService = class AuthService {
             });
             return;
         }
+        this.userRepository.findOneAndUpdateDocument({ _id: userExist._id }, { $addToSet: { FCMTokens: fcmToken } });
         await (0, redis_srvices_1.redisDel)(`revoke_all_sessions_${userExist._id}`);
+        // this.fireBaseProvider.send(fcmToken,"social app","welcome back")
         return (0, token_1.generateAuthTokens)(userExist);
     };
     verifyCode2StepVerification = async (email, code) => {
@@ -429,5 +434,6 @@ exports.AuthService = AuthService = __decorate([
     (0, tsyringe_1.injectable)(),
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.NodeMailerProvider)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object])
+    __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.FirebaseProvider)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, firebase_1.FirebaseProvider])
 ], AuthService);

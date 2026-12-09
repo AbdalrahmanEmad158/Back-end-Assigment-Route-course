@@ -74,8 +74,8 @@ export class AuthController {
  logIn = async(req:Request, res:Response,next:NextFunction)=>{
    try {
       const data = validateBody(authDto.loginDto,req.body)
-        const {email,password} = data
-     const  tokens = await this.authService.logIn(email ,password)
+        const {email,password,fcmToken} = data
+     const  tokens = await this.authService.logIn(email ,password,fcmToken)
      if (!tokens) {
       return res.json({ message: "check your inbox, we sent OTP", success: true });
      }

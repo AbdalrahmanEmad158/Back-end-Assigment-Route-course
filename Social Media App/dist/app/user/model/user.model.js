@@ -90,7 +90,8 @@ const UserSchema = new mongoose_1.Schema({
     profilePicPath: String,
     coverImagePaths: [String],
     cvPath: String,
-    changeCredentialTime: Date
+    changeCredentialTime: Date,
+    FCMTokens: [String]
 }, {
     timestamps: true,
     virtuals: {

@@ -9,7 +9,7 @@ const post_repository_1 = require("../../app/post/repository/post.repository");
 const post_service_1 = require("../../app/post/service/post.service");
 const init_1 = require("../cache/init");
 const init_2 = require("../cloud/init");
-const init_3 = require("../email/init");
+const init_3 = require("../notification/init");
 const post_controller_1 = require("../../app/post/controller/post.controller");
 const auth_service_1 = require("../../app/auth/service/auth.service");
 const auth_controller_1 = require("../../app/auth/controller/auth.controller");
@@ -27,4 +27,5 @@ tsyringe_1.container.registerInstance(tokens_1.TOKENS.CacheProvider, init_1.cach
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CloudProvider, init_2.s3CloudProvide4);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.NodeMailerProvider, init_3.initnodemailer);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.MailjetProvider, init_3.initMailJet);
+tsyringe_1.container.registerInstance(tokens_1.TOKENS.FirebaseProvider, init_3.initFirebase);
 exports.default = tsyringe_1.container;

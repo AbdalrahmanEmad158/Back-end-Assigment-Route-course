@@ -111,7 +111,8 @@ const UserSchema = new Schema<IUser>(
     profilePicPath: String,
     coverImagePaths: [String],
     cvPath: String,
-    changeCredentialTime: Date
+    changeCredentialTime: Date,
+    FCMTokens: [String]
 
 },
 

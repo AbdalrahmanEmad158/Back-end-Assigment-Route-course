@@ -14,3 +14,5 @@ exports.userRouter = (0, express_1.Router)();
 exports.userRouter.patch('/upload-profile-pic', guard_1.authGuard, (0, multer_1.multerUploadSingleFile)('pp'), userController.uploadProfilePicture);
 exports.userRouter.post('/get-presigned-url', guard_1.authGuard, userController.generatePreSignedUrl);
 exports.userRouter.delete('/delete-profile-pic', guard_1.authGuard, userController.deleteProfilePicture);
+exports.userRouter.post('/save-token', userController.getFcmToken);
+exports.userRouter.post('/send-notification', userController.sendNotification);

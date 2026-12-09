@@ -3,6 +3,8 @@ import { NextFunction,Request,Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { UserService } from "../service/user.service";
+import * as userDto from "../dto/dto.zod"
+import validateBody from "../../../lib/validation/validation";
 
 @injectable()
 export class UserController {
@@ -33,9 +35,36 @@ export class UserController {
           const url = await this.userService.uploadProfilePicturePreSignedUrl({originalname:fileName,mimetype:contentType},req?.user?.id)
             res.json({ message: "ok", success: true ,data:url});
       } catch (error) {
-        
+        next(error)
       }
     }
+ getFcmToken = async(req: Request, res: Response, next: NextFunction)=>{
+      try {
+        const fcmToken = req.body.fcmToken
+     
+        const userId = req.user?.id
+        const getFcmToken = await this.userService.getFcmToken(fcmToken,userId)
+        console.log(req.body,"fbody")
+            res.json({ message: "ok", success: true ,data:getFcmToken});
+      } catch (error) {
+        next(error)
+      }
+    }
+
+
+
+      sendNotification = async(req: Request, res: Response, next: NextFunction)=>{
+      try {
+        const data = validateBody(userDto.sendNotificationDto,req.body)
+        const  {userId,title,body} = data
+        console.log(req.body,"fbody")
+                   const sendNotification = await this.userService.sendNotification(userId,title,body)
+            res.json({ message: "ok", success: true ,data:sendNotification});
+      } catch (error) {
+        next(error)
+      }
+    }
+
 }
 
 

@@ -28,3 +28,8 @@ userRouter.delete(
   authGuard,
   userController.deleteProfilePicture
 );
+
+userRouter.post('/save-token', userController.getFcmToken);
+
+userRouter.post('/send-notification',userController.sendNotification);
+

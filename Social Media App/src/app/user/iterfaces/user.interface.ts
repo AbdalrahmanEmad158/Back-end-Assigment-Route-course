@@ -20,4 +20,5 @@ export interface IUser {
     coverImagePaths?: string[];
     cvPath?: string;
      changeCredentialTime?: Date
+      FCMTokens?: string[];
 }
