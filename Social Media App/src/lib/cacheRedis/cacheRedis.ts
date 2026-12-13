@@ -1,5 +1,5 @@
-import {env} from "../confiq/env";
+import {env} from "../config/env";
 
-export const RidesConfig={
+export const redisConfig={
     url : env.redis.cloudUpstashUrl,
 }

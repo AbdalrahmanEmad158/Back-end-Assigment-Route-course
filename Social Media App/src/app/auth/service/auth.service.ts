@@ -1,95 +1,90 @@
 import crypto from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
-import { initnodemailer } from "../../../lib/notification/init";
 import { AppError } from "../../../lib/error/error";
 import { INotificationProvider } from "../../../pkg/notify/notify.interface";
-import { toSecounds } from "../../../pkg/utils/time";
+import { toSeconds } from "../../../pkg/utils/time";
 import * as userErrors from "../../user/errors";
-import  {
-  UserRepository,
-} from "../../user/repository/user.repository";
-import { userDocument } from "../../user/model/user.model";
-import {
+import type { UserRepository } from "../../user/repository/user.repository";
+import type { UserDocument } from "../../user/model/user.model";
+import type {
   RegisterDto,
-  BaseCodeToSendOtp,
-  BaseCodeToUseOtp,
+  LoginDto,
+  SendOtpDto,
+  VerifyAccountDto,
+  EnableTwoStepVerificationDto,
+  VerifyLoginCodeDto,
+  ResetPasswordDto,
+  ChangePasswordDto,
+  LoginWithGoogleDto,
+  RefreshTokenDto,
+  LogoutDto,
+  LogoutFromAllDevicesDto,
+  SendOtpOptions,
+  ConsumeOtpOptions,
 } from "../dto/dto";
-import { genderEnums, providerEnums } from "../enums/enums";
+import { Gender, AuthProvider } from "../enums/enums";
 import {
   invalidCode,
   invalidToken,
-  invailedCreadintials,
+  invalidCredentials,
   noTokenProvided,
   otpExpired,
 } from "../errors";
-import { decodeToken, generateAuthTokens } from "../utils/token";
+import { decodeToken, generateAuthTokens, revokedTokenKey } from "../utils/token";
 import { comparePassword, hashPassword } from "../utils/password";
-import { TUserPayload } from "../../../lib/interface/userPayload.interface";
 import {
   calcTtl,
   redisDel,
   redisGet,
   redisSet,
   redisTtl,
-} from "../../../lib/cacheRedis/redis.srvices";
+} from "../../../lib/cacheRedis/redis.services";
 import { encrypt } from "../../../lib/utils/encryption/encryption";
-import { tokenTypesEnums } from "../../../lib/enums/tokenTypes.Enums";
+import type { TokenPayload } from "../../../lib/interface/userPayload.interface";
+import { TokenType } from "../../../lib/enums/tokenType.enum";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { FirebaseProvider } from "../../../pkg/notify/firebase";
 
 @injectable()
 export class AuthService {
-  /*
-   private twoStepVerificationKey: string = "2-step-verification:";
-  private sendOtpKey: string = "otp:";
-   */
 
-  constructor(@inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
- @inject(TOKENS.NodeMailerProvider) private readonly mailProvider : INotificationProvider,
- @inject(TOKENS.FirebaseProvider) private readonly fireBaseProvider:FirebaseProvider
-) {
-  
-  }
+  constructor(
+    @inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
+    @inject(TOKENS.NodeMailerProvider) private readonly mailProvider: INotificationProvider,
+    @inject(TOKENS.FirebaseProvider) private readonly firebaseProvider: FirebaseProvider
+  ) {}
 
-  baseCodeToSendOtp = async (baseCodeToSendOtp: BaseCodeToSendOtp) => {
-    const userExist = await this.userRepository.findUserByEmail(
-      baseCodeToSendOtp.email
+  generateAndSendOtp = async (options: SendOtpOptions) => {
+    const existingUser = await this.userRepository.findUserByEmail(
+      options.email
     );
-    if (!userExist) {
-      throw userErrors.userNotExist;
+    if (!existingUser) {
+      throw userErrors.userNotFound;
     }
 
-    if (baseCodeToSendOtp.condition) {
-      baseCodeToSendOtp.condition(userExist);
+    if (options.condition) {
+      options.condition(existingUser);
     }
-    //const deleteOtp = await otpRepo.deleteOtpByEmail(email)
-    await redisDel(`email_verificaton:${userExist.email}`);
-    const OtpCode = crypto.randomInt(100000, 999999).toString();
-    const hashedOtp = await hashPassword(OtpCode);
+    await redisDel(`email_verificaton:${existingUser.email}`);
+    const otpCode = crypto.randomInt(100000, 999999).toString();
+    const hashedOtp = await hashPassword(otpCode);
     await redisSet({
-      key: `email_verificaton:${userExist.email}`,
+      key: `email_verificaton:${existingUser.email}`,
       value: hashedOtp,
       options: { EX: 300 },
     });
-    /*
-   const createOtp =  await otpRepo.createOtp({
-    code : OtpCode,
-    email:email,
-    expiresAt : new Date(Date.now()+ timeUtility.toMs("5","m") )
-   })
-     */
 
     await this.mailProvider.send(
-      baseCodeToSendOtp.email,
+      options.email,
       "رمز التحقق الخاص بحسابك في Ngl",
-      `مرحباً بك! رمز التحقق الخاص بك هو: ${OtpCode}. هذا الرمز صال لمدة 5 دقائق.`,
+      `مرحباً بك! رمز التحقق الخاص بك هو: ${otpCode}. هذا الرمز صال لمدة 5 دقائق.`,
       `
     <div style="font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
       <h2 style="color: #333;">مرحباً بك في Ngl</h2>
       <p>شكراً لتسجيلك معنا. استخدم رمز التحقق التالي لإكمال عملية التسجيل:</p>
       <div style="background-color: #f4f4f4; padding: 15px; font-size: 24px; font-weight: bold; text-align: center; letter-spacing: 4px; color: #007bff; border-radius: 5px; margin: 20px 0;">
-        ${OtpCode}
+        ${otpCode}
       </div>
       <p style="color: #777; font-size: 12px;">هذا الرمز صالحة لمدة 5 دقائق فقط. إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة بصفة آمنة.</p>
     </div>
@@ -97,44 +92,32 @@ export class AuthService {
     );
   };
 
-  baseCodeToUseOtp = async (baseCodeToUseOtp: BaseCodeToUseOtp) => {
+  consumeOtp = async <T>(options: ConsumeOtpOptions<T>) => {
     const user = await this.userRepository.findUserByEmail(
-      baseCodeToUseOtp.email
+      options.email
     );
     if (!user) {
-      throw userErrors.userNotExist;
+      throw userErrors.userNotFound;
     }
-    if (baseCodeToUseOtp.condition) {
-      await baseCodeToUseOtp.condition(user);
+    if (options.condition) {
+      await options.condition(user);
     }
-
-    /*
-const otpExist = await otpRepo.getOtpByEmail(email)
-  if (!otpExist) {
-   throw otpExpired
-  }
-   if (otpExist.code !=code) {
-  throw invalidCode
-  }
-  */
 
     const hashedOtp = await redisGet(
-      `email_verificaton:${baseCodeToUseOtp.email}`
+      `email_verificaton:${options.email}`
     );
     if (!hashedOtp) {
       throw otpExpired;
     }
 
-    const match = await comparePassword(baseCodeToUseOtp.code, hashedOtp);
+    const match = await comparePassword(options.code, hashedOtp);
     if (!match) {
       throw invalidCode;
     }
 
-    const result = await baseCodeToUseOtp.factory(user);
-    //const userUpdate = await userRepo.updateByEmail(email,{isVerified:true})
-    //const deleteOtp = await otpRepo.deleteOtpByEmail(email)
-    const deleteOtp = await redisDel(
-      `email_verificaton:${baseCodeToUseOtp.email}`
+    const result = await options.factory(user);
+    await redisDel(
+      `email_verificaton:${options.email}`
     );
     return result;
   };
@@ -146,7 +129,7 @@ const otpExist = await otpRepo.getOtpByEmail(email)
 
     const user = await this.userRepository.findUserByEmail(userData.email);
     if (user) {
-      throw userErrors.userAlreadyExist;
+      throw userErrors.userAlreadyExists;
     }
     userData.password = await hashPassword(userData.password);
 
@@ -156,40 +139,39 @@ const otpExist = await otpRepo.getOtpByEmail(email)
 
     const createUser = await this.userRepository.createDocument(userData);
     if (!createUser) {
-      throw userErrors.userNotCteated;
+      throw userErrors.userCreationFailed;
     }
-    //await otpRepo.deleteOtpByEmail(userData.email)
-    await this.sendOtpVerify(createUser.email);
+    await this.sendVerificationOtp({ email: createUser.email });
     return createUser;
   };
 
-  sendOtpVerify = async (email: string) => {
-    return await this.baseCodeToSendOtp({
+  sendVerificationOtp = async ({ email }: SendOtpDto) => {
+    return await this.generateAndSendOtp({
       email,
-      condition: (userExist: userDocument) => {
-        if (userExist.isVerified) {
+      condition: (existingUser: UserDocument) => {
+        if (existingUser.isVerified) {
           throw userErrors.userAlreadyVerified;
         }
       },
     });
   };
 
-  sendOtp = async (email: string) => {
-    return await this.baseCodeToSendOtp({
+  sendOtp = async ({ email }: SendOtpDto) => {
+    return await this.generateAndSendOtp({
       email,
-      condition: (userExist: userDocument) => {
-        if (!userExist.isVerified) {
+      condition: (existingUser: UserDocument) => {
+        if (!existingUser.isVerified) {
           throw userErrors.userNotVerified;
         }
       },
     });
   };
 
-  verifyAccount = async (email: string, code: string) => {
-    return await this.baseCodeToUseOtp({
+  verifyAccount = async ({ email, code }: VerifyAccountDto) => {
+    return await this.consumeOtp({
       email,
       code,
-      condition: (user: userDocument) => {
+      condition: (user: UserDocument) => {
         if (user.isVerified) {
           throw userErrors.userAlreadyVerified;
         }
@@ -206,13 +188,13 @@ const otpExist = await otpRepo.getOtpByEmail(email)
     });
   };
 
-  enableTwoStepVerication = async (email: string, code: string) => {
-    return await this.baseCodeToUseOtp({
+  enableTwoStepVerification = async ({ email, code }: EnableTwoStepVerificationDto) => {
+    return await this.consumeOtp({
       email,
       code,
-      condition: (user: userDocument) => {
+      condition: (user: UserDocument) => {
         if (user.twoStepVerfication) {
-          throw new AppError("user already enable to step verfication", 400);
+          throw new AppError("Two-step verification already enabled", 400);
         }
         if (!user.isVerified) {
           throw userErrors.userNotVerified;
@@ -230,12 +212,11 @@ const otpExist = await otpRepo.getOtpByEmail(email)
     });
   };
 
-  logIn = async (email: string, password: string,fcmToken:string) => {
+  login = async ({ email, password, fcmToken }: LoginDto) => {
     const attemptsKey = `login-triles:${email}`;
 
-    let cashedTrails = await redisGet(attemptsKey);
-    console.log(cashedTrails, "cashedTrails");
-    if (cashedTrails !== null && Number(cashedTrails) <= 0) {
+    const cachedAttempts = await redisGet(attemptsKey);
+    if (cachedAttempts !== null && Number(cachedAttempts) <= 0) {
       const remainingTime = await redisTtl(attemptsKey);
       throw new AppError(
         `Too many login attempts. Try again in ${
@@ -245,24 +226,22 @@ const otpExist = await otpRepo.getOtpByEmail(email)
       );
     }
 
-    const userExist = await this.userRepository.findUserByEmail(email);
-    if (!userExist) {
-      throw userErrors.userNotExist;
+    const existingUser = await this.userRepository.findUserByEmail(email);
+    if (!existingUser) {
+      throw userErrors.userNotFound;
     }
 
-    if (!userExist.isVerified) {
+    if (!existingUser.isVerified) {
       throw userErrors.userNotVerified;
     }
 
-    const match = await comparePassword(password, userExist.password);
+    const match = await comparePassword(password, existingUser.password);
     if (!match) {
-      let cashedTtl = await redisTtl(attemptsKey);
+      const cachedTtl = await redisTtl(attemptsKey);
       const ttl =
-        cashedTtl && cashedTtl > 0 ? cashedTtl : toSecounds(3, "m");
-      const current = cashedTrails !== null ? Number(cashedTrails) : 5;
+        cachedTtl && cachedTtl > 0 ? cachedTtl : toSeconds(3, "m");
+      const current = cachedAttempts !== null ? Number(cachedAttempts) : 5;
       const remaining = current - 1;
-
-      console.log("Remaining attempts:", remaining, "with TTL:", ttl);
 
       await redisSet({
         key: attemptsKey,
@@ -270,53 +249,49 @@ const otpExist = await otpRepo.getOtpByEmail(email)
         options: { EX: ttl },
       });
 
-      throw invailedCreadintials;
+      throw invalidCredentials;
     }
 
     await redisDel(attemptsKey);
 
-    if (userExist.twoStepVerfication) {
-      await this.baseCodeToSendOtp({
-        email: userExist.email,
+    if (existingUser.twoStepVerfication) {
+      await this.generateAndSendOtp({
+        email: existingUser.email,
         condition: undefined,
       });
       return;
     }
-this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCMTokens:fcmToken}})
-    await redisDel(`revoke_all_sessions_${userExist._id}`);
-    // this.fireBaseProvider.send(fcmToken,"social app","welcome back")
-    return generateAuthTokens(userExist);
+    await this.userRepository.findOneAndUpdateDocument(
+      { _id: existingUser._id }, { $addToSet: { FCMTokens: fcmToken } }
+    );
+    await redisDel(`revoke_all_sessions_${existingUser._id}`);
+    return generateAuthTokens(existingUser);
   };
 
-  verifyCode2StepVerification = async (email: string, code: string) => {
-    return await this.baseCodeToUseOtp({
+  verifyLoginCode = async ({ email, code }: VerifyLoginCodeDto) => {
+    return await this.consumeOtp({
       email,
       code,
-      condition: (user: userDocument) => {
+      condition: (user: UserDocument) => {
         if (!user.isVerified) {
           throw userErrors.userNotVerified;
         }
 
         if (!user.twoStepVerfication) {
           throw new AppError(
-            "you are disapled two step verification please enable it",
+            "Two-step verification is disabled",
             400
           );
         }
       },
-      factory: async (user: userDocument) => {
+      factory: async (user: UserDocument) => {
         await redisDel(`revoke_all_sessions_${user._id}`);
         return generateAuthTokens(user);
       },
     });
   };
 
-  resetPassword = async (
-    email: string,
-    code: string,
-    newPassword: string,
-    user?: userDocument
-  ) => {
+  resetPassword = async ({ email, code, newPassword }: ResetPasswordDto) => {
     if (
       !newPassword ||
       typeof newPassword !== "string" ||
@@ -325,15 +300,15 @@ this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCM
       throw new AppError("New password is required", 400);
     }
 
-    return await this.baseCodeToUseOtp({
+    return await this.consumeOtp({
       email,
       code,
-      condition: (user: userDocument) => {
+      condition: (user: UserDocument) => {
         if (!user.isVerified) {
           throw userErrors.userNotVerified;
         }
       },
-      factory: async (user: userDocument) => {
+      factory: async (user: UserDocument) => {
         if (user.password) {
           const isSame = await comparePassword(newPassword, user.password);
           if (isSame) {
@@ -361,10 +336,8 @@ this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCM
   };
 
   changePassword = async (
-    currentPassword: string,
-    newPassword: string,
-    reNewPassword: string,
-    user: userDocument
+    { currentPassword, newPassword, reNewPassword }: ChangePasswordDto,
+    user: UserDocument
   ) => {
     if (
       !newPassword ||
@@ -428,11 +401,12 @@ this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCM
     }
   };
 
-  loginWithGoogle = async (idToken: string) => {
-    const payload: any = await this.verifyGoogleIdToken(idToken);
+  loginWithGoogle = async ({ idToken }: LoginWithGoogleDto) => {
+    const payload = await this.verifyGoogleIdToken(idToken);
+    if (!payload?.email) throw new AppError("Invalid Google ID token", 403);
     let user = await this.userRepository.findUserByEmail(payload.email);
     if (user && user.isDeleted) {
-      throw userErrors.userNotExist;
+      throw userErrors.userNotFound;
     }
     if (!user) {
       const [firstName, ...rest] = (payload.name || "Google User").split(" ");
@@ -442,11 +416,11 @@ this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCM
         lastName,
         email: payload.email,
         isVerified: true,
-        provider: providerEnums.GOOGLE,
+        provider: AuthProvider.GOOGLE,
         gender:
-          payload.gender === "female" ? genderEnums.FEMALE : genderEnums.MALE,
-        dop: payload.dob ? new Date(payload.dob) : undefined,
-        phone: payload.phone || undefined,
+          "gender" in payload && payload.gender === "female" ? Gender.FEMALE : Gender.MALE,
+        dop: "dob" in payload && typeof payload.dob === "string" ? new Date(payload.dob) : undefined,
+        phone: "phone" in payload && typeof payload.phone === "string" ? payload.phone : undefined,
       });
     }
 
@@ -454,77 +428,49 @@ this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCM
     return generateAuthTokens(user);
   };
 
-  refreshToken = async (refreshtoken: string) => {
-    if (!refreshtoken) {
+  refreshToken = async ({ refreshToken }: RefreshTokenDto) => {
+    if (!refreshToken) {
       throw noTokenProvided;
     }
 
-    const { data, JwtSecretKeyUse } = await decodeToken(
-      refreshtoken,
-      tokenTypesEnums.REFRESH_TOKEN
+    const { data } = await decodeToken(
+      refreshToken,
+      TokenType.REFRESH_TOKEN
     );
 
-    /*
-const tokenExpiryDate = data.iat + 60*60
-const currentDate = Date.now() / 1000; // الوقت الحالي بالثواني
-
-if (tokenExpiryDate > currentDate) {
-  throw new AppError("Old Token Still Valid",402);
-} */
-
-    const user = await this.userRepository.findOneByIdDocument(data?.id);
+    const user = await this.userRepository.findOneByIdDocument(data.id);
     if (!user || user.isDeleted || !user.isVerified) {
-      throw userErrors.userNotExist;
+      throw userErrors.userNotFound;
     }
 
-    const remainingTtl = await calcTtl(data?.exp ?? 0);
+    const remainingTtl = calcTtl(data.exp);
     if (remainingTtl <= 0) {
       throw invalidToken;
     }
 
-    if (remainingTtl > 0) {
-      await redisSet({
-        key: `bl_${tokenTypesEnums.REFRESH_TOKEN}_${data?.jti}`,
-        value: data?.jti ?? "",
-        options: { EX: remainingTtl },
-      });
-    }
+    await redisSet({
+      key: revokedTokenKey(TokenType.REFRESH_TOKEN, data.jti),
+      value: data.jti,
+      options: { EX: remainingTtl },
+    });
 
     return generateAuthTokens(user);
   };
 
-  logout = async (
-    accessTokenData: TUserPayload,
-    refreshTokenData: TUserPayload
-  ) => {
-    const { exp: accessExpiration, jti: accessId } = accessTokenData;
-    const { exp: refreshExpiration, jti: refreshId } = refreshTokenData;
-    const acessTtl = await calcTtl(accessExpiration ?? 0);
-    if (acessTtl > 0) {
-      await redisSet({
-        key: `bl_access_token_${accessId}`,
-        value: accessId ?? "",
-        options: { EX: acessTtl },
-      });
-    }
-    const refreshTtl = await calcTtl(refreshExpiration ?? 0);
-    if (refreshTtl > 0) {
-      await redisSet({
-        key: `bl_refresh_token_${refreshId}`,
-        value: refreshId ?? "",
-        options: { EX: refreshTtl },
-      });
-    }
-
+  logout = async ({ accessTokenData, refreshTokenData }: LogoutDto) => {
+    const revoke = async (type: TokenType, { exp, jti }: TokenPayload) => {
+      const ttl = calcTtl(exp);
+      if (ttl > 0) {
+        await redisSet({ key: revokedTokenKey(type, jti), value: jti, options: { EX: ttl } });
+      }
+    };
+    await revoke(TokenType.ACCESS_TOKEN, accessTokenData);
+    await revoke(TokenType.REFRESH_TOKEN, refreshTokenData);
     return true;
   };
 
-  logoutFromAllDevice = async (
-    accessTokenData: TUserPayload,
-    user: userDocument
-  ) => {
+  logoutFromAllDevices = async ({ user }: LogoutFromAllDevicesDto) => {
     user.changeCredentialTime = new Date();
     await user.save();
   };
 }
-

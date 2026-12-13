@@ -1,70 +1,48 @@
-import { NextFunction,Request,Response } from "express";
-
+import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
+import { requireUser } from "../../../lib/auth/requireUser";
 import { TOKENS } from "../../../lib/di/tokens";
-import { UserService } from "../service/user.service";
-import * as userDto from "../dto/dto.zod"
-import validateBody from "../../../lib/validation/validation";
+import { AppError } from "../../../lib/error/error";
+import { validate } from "../../../lib/validation/validation";
+import type { UserService } from "../service/user.service";
+import * as schemas from "../validation/user.validation";
 
 @injectable()
 export class UserController {
-  constructor(@inject(TOKENS.UserService) private readonly userService: UserService){}
+  constructor(@inject(TOKENS.UserService) private readonly userService: UserService) {}
 
-  uploadProfilePicture = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        console.log("file : "+req.file)
-      await this.userService.uploadProfilePicture(req.file as Express.Multer.File, req.user?.id);
-      res.json({ message: "profile picture uploaded", success: true });
-    } catch (error) {
-      next(error);
-    }
+  uploadProfilePicture = async (req: Request, res: Response) => {
+    const user = requireUser(req);
+    if (!req.file) throw new AppError("Profile picture is required", 400);
+    await this.userService.uploadProfilePicture(req.file, user._id.toString());
+    res.json({ message: "profile picture uploaded", success: true });
   };
 
-  deleteProfilePicture = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      await this.userService.deleteProfilePicture(req.user?.id);
-      res.json({ message: "profile picture deleted", success: true });
-    } catch (error) {
-      next(error);
-    }
-    };
+  deleteProfilePicture = async (req: Request, res: Response) => {
+    await this.userService.deleteProfilePicture(requireUser(req)._id.toString());
+    res.json({ message: "profile picture deleted", success: true });
+  };
 
-   generatePreSignedUrl = async(req: Request, res: Response, next: NextFunction)=>{
-      try {
-        const {fileName,contentType} = req.body
-          const url = await this.userService.uploadProfilePicturePreSignedUrl({originalname:fileName,mimetype:contentType},req?.user?.id)
-            res.json({ message: "ok", success: true ,data:url});
-      } catch (error) {
-        next(error)
-      }
-    }
- getFcmToken = async(req: Request, res: Response, next: NextFunction)=>{
-      try {
-        const fcmToken = req.body.fcmToken
-     
-        const userId = req.user?.id
-        const getFcmToken = await this.userService.getFcmToken(fcmToken,userId)
-        console.log(req.body,"fbody")
-            res.json({ message: "ok", success: true ,data:getFcmToken});
-      } catch (error) {
-        next(error)
-      }
-    }
+  generatePreSignedUrl = async (req: Request, res: Response) => {
+    const user = requireUser(req);
+    const { body } = validate({ body: schemas.presignedUrlSchema }, req);
+    const url = await this.userService.uploadProfilePicturePreSignedUrl(
+      { originalname: body.fileName, mimetype: body.contentType },
+      user._id.toString()
+    );
+    res.json({ message: "ok", success: true, data: url });
+  };
 
+  saveFcmToken = async (req: Request, res: Response) => {
+    const user = requireUser(req);
+    const { body } = validate({ body: schemas.saveFcmTokenSchema }, req);
+    const data = await this.userService.saveFcmToken(body.fcmToken, user._id.toString());
+    res.json({ message: "ok", success: true, data });
+  };
 
-
-      sendNotification = async(req: Request, res: Response, next: NextFunction)=>{
-      try {
-        const data = validateBody(userDto.sendNotificationDto,req.body)
-        const  {userId,title,body} = data
-        console.log(req.body,"fbody")
-                   const sendNotification = await this.userService.sendNotification(userId,title,body)
-            res.json({ message: "ok", success: true ,data:sendNotification});
-      } catch (error) {
-        next(error)
-      }
-    }
-
+  sendNotification = async (req: Request, res: Response) => {
+    const { body } = validate({ body: schemas.sendNotificationSchema }, req);
+    const data = await this.userService.sendNotification(body.userId, body.title, body.body);
+    res.json({ message: "ok", success: true, data });
+  };
 }
-
-

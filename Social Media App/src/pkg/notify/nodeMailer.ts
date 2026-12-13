@@ -1,5 +1,5 @@
 import nodemailer, { Transport ,Transporter,createTransport} from "nodemailer"
-import {env} from "../../lib/confiq/env"
+import {env} from "../../lib/config/env"
 import { INotificationProvider } from "./notify.interface";
 import { logger } from "../logger/logger";
 interface INodeMailerConfig {
@@ -15,7 +15,7 @@ interface INodeMailerConfig {
 
 
 
-export class nodeMailerProvider implements INotificationProvider{
+export class NodeMailerProvider implements INotificationProvider{
    private client : Transporter
    private readonly fromEmail: string
 

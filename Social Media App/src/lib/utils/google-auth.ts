@@ -1,10 +1,10 @@
 import { OAuth2Client } from "google-auth-library";
 import { AppError } from "../error/error";
-import { env } from "../confiq/env";
+import { env } from "../config/env";
 
 const client = new OAuth2Client();
 
-export async function verifyGoogleToken(idToken: string): Promise<any> {
+export async function verifyGoogleToken(idToken: string) {
   try {
     const ticket = await client.verifyIdToken({
       idToken: idToken,

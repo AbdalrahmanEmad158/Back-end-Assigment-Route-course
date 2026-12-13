@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
-import { genderEnums, providerEnums } from "../enums/enums";
-import { roleEnums } from "../../../lib/enums/role.enums";
+import { Gender, AuthProvider } from "../enums/enums";
+import { Role } from "../../../lib/enums/role.enums";
 
 export interface IOtp {
     _id?: Types.ObjectId;

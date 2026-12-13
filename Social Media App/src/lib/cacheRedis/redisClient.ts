@@ -1,11 +1,11 @@
 import { createClient } from "redis";
-import { env } from "../confiq/env";
+import { env } from "../config/env";
 import { logger } from "../../pkg/logger/logger";
-import { RidesConfig } from "./cacheRedis";
+import { redisConfig } from "./cacheRedis";
 
 export const redisClient = createClient(
-  RidesConfig.url
-    ? { url: RidesConfig.url }
+  redisConfig.url
+    ? { url: redisConfig.url }
     : {
         socket: {
           host: env.redis.host,

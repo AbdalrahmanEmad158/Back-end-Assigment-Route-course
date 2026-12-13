@@ -4,9 +4,6 @@ import { AppError } from "../error/error";
 import { redisClient, redisConnection } from "../cacheRedis/redisClient";
 import { toMs } from "../../pkg/utils/time.js";
 
-type GeoLookupResponse = {
-  countryCode?: string;
-};
 
 const countryLimits: Record<string, number> = {
   EG: 5,
@@ -28,8 +25,9 @@ async function getCountryCode(ip: string): Promise<string> {
       return "UNKNOWN";
     }
 
-    const data = (await response.json()) as GeoLookupResponse;
-    return data.countryCode || "UNKNOWN";
+    const data: unknown = await response.json();
+    return data && typeof data === "object" && "countryCode" in data && typeof data.countryCode === "string"
+      ? data.countryCode : "UNKNOWN";
   } catch {
     return "UNKNOWN";
   }

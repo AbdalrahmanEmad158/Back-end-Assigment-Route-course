@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
-import { genderEnums, providerEnums } from "../../auth/enums/enums";
-import { roleEnums } from "../../../lib/enums/role.enums";
+import { Gender, AuthProvider } from "../../auth/enums/enums";
+import { Role } from "../../../lib/enums/role.enums";
 
 export interface IUser {
     _id?: Types.ObjectId;
@@ -9,11 +9,11 @@ export interface IUser {
     email: string;
     password: string;
     phone?: string;
-    provider?: providerEnums;
+    provider?: AuthProvider;
     isVerified?: boolean;
     dop?: Date;
-    gender?: genderEnums;
-    role?: roleEnums;
+    gender?: Gender;
+    role?: Role;
     isDeleted?: boolean;
     twoStepVerfication?: boolean;
     profilePicPath?: string;

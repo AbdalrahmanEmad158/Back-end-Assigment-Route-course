@@ -1,5 +1,5 @@
 import { createDecipheriv } from "node:crypto";
-import { env } from "../../confiq/env";
+import { env } from "../../config/env";
 
 
 

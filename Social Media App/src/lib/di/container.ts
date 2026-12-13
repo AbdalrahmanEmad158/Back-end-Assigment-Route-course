@@ -6,8 +6,8 @@ import { UserRepository } from "../../app/user/repository/user.repository"
 import { PostRepository } from "../../app/post/repository/post.repository"
 import { PostService } from "../../app/post/service/post.service"
 import { cacheProvider } from "../cache/init"
-import { s3CloudProvide4, s3CloudProvider } from "../cloud/init"
-import { initFirebase, initMailJet, initnodemailer } from "../notification/init"
+import { s3CloudProvider } from "../cloud/init"
+import { initFirebase, initMailJet, nodeMailer } from "../notification/init"
 import { PostController } from "../../app/post/controller/post.controller"
 import { AuthService } from "../../app/auth/service/auth.service"
 import { AuthController } from "../../app/auth/controller/auth.controller"
@@ -28,9 +28,8 @@ container.registerSingleton(TOKENS.PostService,PostService)
 container.registerSingleton(TOKENS.PostController,PostController)
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
-container.registerInstance(TOKENS.CloudProvider, s3CloudProvide4);
-container.registerInstance(TOKENS.NodeMailerProvider, initnodemailer);
+container.registerInstance(TOKENS.CloudProvider, s3CloudProvider);
+container.registerInstance(TOKENS.NodeMailerProvider, nodeMailer);
 container.registerInstance(TOKENS.MailjetProvider, initMailJet);
 container.registerInstance(TOKENS.FirebaseProvider,initFirebase)
 export default container
-

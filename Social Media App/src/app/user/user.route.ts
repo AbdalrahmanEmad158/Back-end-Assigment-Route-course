@@ -29,7 +29,6 @@ userRouter.delete(
   userController.deleteProfilePicture
 );
 
-userRouter.post('/save-token', userController.getFcmToken);
+userRouter.post('/save-token', authGuard, userController.saveFcmToken);
 
-userRouter.post('/send-notification',userController.sendNotification);
-
+userRouter.post('/send-notification', authGuard, userController.sendNotification);

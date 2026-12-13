@@ -1,61 +1,37 @@
-import { genderEnums} from "../enums/enums";
+import type { z } from "zod";
+import type { TokenPayload } from "../../../lib/interface/userPayload.interface";
+import type { UserDocument } from "../../user/model/user.model";
+import type * as schemas from "../validation/auth.validation";
 
-export interface RegisterDto {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  phone?: string;
-  gender?: genderEnums;
-  dop?: Date;
-}
+export type RegisterDto = z.output<typeof schemas.registerSchema>;
+export type LoginDto = z.output<typeof schemas.loginSchema>;
+export type SendOtpDto = z.output<typeof schemas.sendOtpSchema>;
+export type VerifyAccountDto = z.output<typeof schemas.verifyAccountSchema>;
+export type EnableTwoStepVerificationDto = z.output<typeof schemas.enableTwoStepVerificationSchema>;
+export type VerifyLoginCodeDto = z.output<typeof schemas.verifyLoginCodeSchema>;
+export type ResetPasswordDto = z.output<typeof schemas.resetPasswordSchema>;
+export type ChangePasswordDto = z.output<typeof schemas.changePasswordSchema>;
+export type LoginWithGoogleDto = z.output<typeof schemas.loginWithGoogleSchema>;
 
-export interface LoginDto {
-  email: string;
-  password: string;
-}
-
-export interface SendOtpDto {
-  email: string;
-}
-
-export interface VerifyAccountDto {
-  email: string;
-  code: string;
-}
-export interface Enable2StepVerificationDto{ 
-   email: string;
-  }
-
-export interface VerifyCodeActiveTwoStepVerificationDto
-{ 
-   email: string;code: string;
-  }
-
-export interface VerifyCodeTwoStepVerificationDto {
-  email: string;code: string;
-}
-
-export interface ResetPasswordDto {
-  email: string;
-  code: string;
-  newPassword: string;
-}
-
-export interface LogoutDto {
-  accessToken: string;
+export interface RefreshTokenDto {
   refreshToken: string;
 }
 
-export interface BaseCodeToSendOtp {
- email:string,
- condition:any
+export interface LogoutDto {
+  accessTokenData: TokenPayload;
+  refreshTokenData: TokenPayload;
 }
 
+export interface LogoutFromAllDevicesDto {
+  user: UserDocument;
+}
 
-export interface BaseCodeToUseOtp {
- email:string,
- code:string,
- condition:any,
- factory:any
+export interface SendOtpOptions {
+  email: string;
+  condition?: (user: UserDocument) => void;
+}
+
+export interface ConsumeOtpOptions<T> extends SendOtpOptions {
+  code: string;
+  factory: (user: UserDocument) => Promise<T>;
 }

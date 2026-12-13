@@ -1,3 +1,4 @@
+import { logger } from "../logger/logger";
 import Redis from "ioredis";
 import { ICacheProvider } from "./cache.interface";
 interface IRedisConfig {
@@ -8,7 +9,7 @@ interface IRedisConfig {
     tls?: boolean;
 }
 export class RedisCacheProvider implements ICacheProvider {
-    private client:any
+    private readonly client: Redis
     constructor(config:IRedisConfig)
     {
         this.client = new Redis({
@@ -23,13 +24,13 @@ export class RedisCacheProvider implements ICacheProvider {
            // tls: config.tls ? {} : undefined
         })
         // handle Redis errors but not connection errors
-        this.client.on("error", (err:Error) => {
-            console.error("Redis server error:", err);
+        this.client.on("error", () => {
+            logger.error("Redis server error");
         });
 
         // handle connection errors
-        this.client.connect().catch((err:Error) => {
-            console.error("Redis connection error:", err);
+        this.client.connect().catch(() => {
+            logger.error("Redis connection error");
         }       
     )
     }
@@ -37,8 +38,8 @@ export class RedisCacheProvider implements ICacheProvider {
     async set(key :string, value:string, ttl:number) {
     try {
         return await this.client.set(key, value, "EX", ttl);
-    } catch (error) {
-        console.error("Redis SET error:", error);
+    } catch {
+        logger.error("Redis SET error");
         return null;
     }
 }
@@ -47,8 +48,8 @@ export class RedisCacheProvider implements ICacheProvider {
     async get(key:string) {
         try {
             return await this.client.get(key);
-        } catch (error) {
-            console.error("Redis GET error:", error);
+        } catch {
+            logger.error("Redis GET error");
             return null;
         }
     }
@@ -56,8 +57,8 @@ export class RedisCacheProvider implements ICacheProvider {
     async del(key:string) {
         try {
             return await this.client.del(key);
-        } catch (error) {
-            console.error("Redis DELETE error:", error);
+        } catch {
+            logger.error("Redis DELETE error");
             return null;
         }
 }
@@ -65,8 +66,8 @@ export class RedisCacheProvider implements ICacheProvider {
    async ttl(key:string) {
         try {
             return await this.client.ttl(key);
-        } catch (error) {
-            console.error("Redis TTL error:", error);
+        } catch {
+            logger.error("Redis TTL error");
             return null;
         }
 }

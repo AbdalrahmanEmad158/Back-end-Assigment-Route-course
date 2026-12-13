@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { userModel } from "../../app/user/model/user.model.js";
 import { logger } from "../../pkg/logger/logger";
-import { env } from "../confiq/env";
+import { env } from "../config/env";
 
 export async function connectDB(): Promise<void> {
   const databaseUrl = env.db.atlas.url || env.db.url;

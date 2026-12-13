@@ -1,5 +1,5 @@
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
-import { IOtp } from "../iterfaces/otp.interface";
+import { IOtp } from "../interfaces/otp.interface";
 import { Otp } from "../model/otp.model";
 
 

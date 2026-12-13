@@ -9,15 +9,11 @@ interface RedisSetInput {
   options?: RedisSetOptions;
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export async function redisSet({ key, value, options }: RedisSetInput) {
   try {
     return await redisClient.set(key, value, options);
-  } catch (error) {
-    logger.error("Redis SET error", { error: errorMessage(error), key });
+  } catch {
+    logger.error("Redis SET error");
     return null;
   }
 }
@@ -25,8 +21,8 @@ export async function redisSet({ key, value, options }: RedisSetInput) {
 export async function redisGet(key: string) {
   try {
     return await redisClient.get(key);
-  } catch (error) {
-    logger.error("Redis GET error", { error: errorMessage(error), key });
+  } catch {
+    logger.error("Redis GET error");
     return null;
   }
 }
@@ -34,8 +30,8 @@ export async function redisGet(key: string) {
 export async function redisDel(key: string) {
   try {
     return await redisClient.del(key);
-  } catch (error) {
-    logger.error("Redis DELETE error", { error: errorMessage(error), key });
+  } catch {
+    logger.error("Redis DELETE error");
     return null;
   }
 }
@@ -43,8 +39,8 @@ export async function redisDel(key: string) {
 export async function redisTtl(key: string) {
   try {
     return await redisClient.ttl(key);
-  } catch (error) {
-    logger.error("Redis TTL error", { error: errorMessage(error), key });
+  } catch {
+    logger.error("Redis TTL error");
     return null;
   }
 }
@@ -52,8 +48,8 @@ export async function redisTtl(key: string) {
 export async function redisExpire(key: string, expireInSeconds: number) {
   try {
     return await redisClient.expire(key, expireInSeconds);
-  } catch (error) {
-    logger.error("Redis EXPIRE error", { error: errorMessage(error), key });
+  } catch {
+    logger.error("Redis EXPIRE error");
     return null;
   }
 }

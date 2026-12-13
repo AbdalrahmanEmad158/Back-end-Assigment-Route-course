@@ -16,7 +16,7 @@ export function toMs(time:number, unit:TimeUnit) {
   }
 }
 
-export function toSecounds(time:number, unit:TimeUnit) {
+export function toSeconds(time:number, unit:TimeUnit) {
   switch (unit) {
     case 'ms':
       return time / 1000;
@@ -30,4 +30,3 @@ export function toSecounds(time:number, unit:TimeUnit) {
       return time;
   }
 }
-

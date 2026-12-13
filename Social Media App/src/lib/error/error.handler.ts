@@ -1,41 +1,18 @@
+import type { ErrorRequestHandler, RequestHandler } from "express";
 import { logger } from "../../pkg/logger/logger";
-
 import { AppError } from "./error";
-import { Request, Response, NextFunction } from "express";
 
-export function globalErrorHandler(err:AppError, req:Request, res:Response, next:NextFunction) {
-    
-    console.error("Error:", err);
- 
-    logger.error(err.message ,
-        {
-        stack : err.stack,
-        correlationId : req.correlationId
-    })
-         
-    
-    if (err.isOperational) {
-       return res.status(err.statusCode||500).json({
-  
-        message: err.message,
-        success:false,
-        stack : err.stack
-    }); 
-    }
+export const globalErrorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const operational = err instanceof AppError && err.isOperational;
+  const status = operational ? err.statusCode : 500;
+  logger.error("Request failed", { status, correlationId: req.correlationId });
+  res.status(status).json({
+    success: false,
+    message: operational ? err.message : "Something went wrong",
+  });
+};
 
-    else {
-        return res.status(500).json({
-              message: "something went wrong",
-        success:false,
-         stack : err.stack
-        })
-    }
-
-   
-}
-
-
-export function invalidRouteErrorHandler(req:Request, res:Response)  {
-    res.status(404).json({
-        message: "URL or method is not correct"
-    })}
+export const invalidRouteErrorHandler: RequestHandler = (_req, res) => {
+  res.status(404).json({ message: "URL or method is not correct" });
+};

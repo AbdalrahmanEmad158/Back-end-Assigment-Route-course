@@ -1,14 +1,14 @@
-import { TUserPayload } from "../interface/userPayload.interface";
+import type { UserDocument } from "../../app/user/model/user.model";
+import { TokenPayload } from "../interface/userPayload.interface";
 
 export {};
 
 declare module "express-serve-static-core" {
   interface Request {
-    user?: TUserPayload;
+    user?: UserDocument;
     correlationId?: string;
-    ip ?: string;
-    refreshTokenDecodedData?: TUserPayload;
-    accessTokenDecodedData?: TUserPayload;
+    refreshTokenDecodedData?: TokenPayload;
+    accessTokenDecodedData?: TokenPayload;
 
   }
 }

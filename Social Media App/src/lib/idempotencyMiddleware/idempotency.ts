@@ -1,8 +1,6 @@
-import crypto from "node:crypto"
-import {cacheProvider} from "../cache/init.js"
-import { redisGet, redisSet } from "../cacheRedis/redis.srvices.js"
+import { redisGet, redisSet } from "../cacheRedis/redis.services.js"
 import { NextFunction , Request , Response } from "express"
-export default function idEmpotency(ttl = 60*60*1000){
+export default function idempotency(ttl = 60*60*1000){
    return async function(req:Request,res:Response,next:NextFunction){
     const idempotencyKey = req.headers['idempotency-key']
     if(!idempotencyKey){
@@ -10,8 +8,6 @@ export default function idEmpotency(ttl = 60*60*1000){
     }   
     let key = `${req.method}:${req.originalUrl}:${idempotencyKey}`
    const cache = await redisGet(key)
-   console.log(key)
-    console.log(cache)
    if(cache){
     res.setHeader('X-cache',"HIT")
     return res.status(409).json({error:"Duplicate request"})

@@ -1,6 +1,6 @@
 {
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "node --require tsx/cjs --test tests/*.test.cjs",
         "dev": "cross-env NODE_ENV=dev node --watch .",
         "start:dev": "cross-env NODE_ENV=dev node .",
         "start:prod": "cross-env NODE_ENV=prod node .",

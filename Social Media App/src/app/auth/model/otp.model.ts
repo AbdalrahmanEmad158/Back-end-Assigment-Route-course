@@ -1,5 +1,5 @@
 import { model, Schema } from "mongoose";
-import { IOtp } from "../iterfaces/otp.interface";
+import { IOtp } from "../interfaces/otp.interface";
 const otpSchema = new Schema<IOtp>({
    code :{
     type : String,

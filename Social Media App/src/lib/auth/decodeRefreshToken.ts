@@ -1,27 +1,13 @@
-import { NextFunction,Response,Request } from "express"
-import { noTokenProvided } from "../../app/auth/errors.js"
-import { decodeToken } from "../../app/auth/utils/token"
-import { tokenTypesEnums } from "../enums/tokenTypes.Enums"
+import type { RequestHandler } from "express";
+import { noTokenProvided } from "../../app/auth/errors";
+import { decodeToken } from "../../app/auth/utils/token";
+import { TokenType } from "../enums/tokenType.enum";
 
-export async function decodeRefreshMiddleWare(req:Request,res:Response,next:NextFunction)
-{
-    try {
-        const refreshToken = req.cookies?.refresh_token || req.headers?.reftoken
-      
+export const decodeRefreshToken: RequestHandler = async (req, _res, next) => {
+  const token: unknown = req.cookies?.refresh_token || req.headers.reftoken;
+  if (typeof token !== "string" || !token) throw noTokenProvided;
 
-  if (!refreshToken) {
-           throw noTokenProvided 
-    }
-
-    const {data,JwtSecretKeyUse} = await decodeToken(refreshToken,tokenTypesEnums.REFRESH_TOKEN)
-
-   
-     req.refreshTokenDecodedData=data
-     next()
-    } catch (error) {
-        next(error)
-    }
-}
-
-
-    
+  const { data } = await decodeToken(token, TokenType.REFRESH_TOKEN);
+  req.refreshTokenDecodedData = data;
+  next();
+};

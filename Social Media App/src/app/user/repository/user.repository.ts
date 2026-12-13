@@ -1,7 +1,7 @@
 import { HydratedDocument } from "mongoose";
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
-import { IUser } from "../iterfaces/user.interface";
-import { userDocument, userModel } from "../model/user.model";
+import { IUser } from "../interfaces/user.interface";
+import { UserDocument, userModel } from "../model/user.model";
 import { injectable } from "tsyringe";
 
 @injectable()
@@ -11,10 +11,8 @@ import { injectable } from "tsyringe";
         super(userModel);
     }
    
-    async findUserByEmail(email: string): Promise< userDocument| null> {
+    async findUserByEmail(email: string): Promise< UserDocument| null> {
         return userModel.findOne({ email }); 
         //  return this.findOneDocument({ email });   
     }
 }
-
-

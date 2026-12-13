@@ -18,7 +18,6 @@ export function createApp() {
   app.use(CorrelationId);
   
 app.get('/health', (req, res) => {
-    console.log(`Hit on port: ${process.env.PORT}`);
     res.status(200).json({ status: 'ok', port: process.env.PORT });
 });
 
