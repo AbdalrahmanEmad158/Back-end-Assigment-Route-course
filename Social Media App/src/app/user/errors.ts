@@ -7,4 +7,6 @@ export const userAlreadyVerified =  new AppError('User Already Verified.', 400);
 export const userNotVerified = new AppError('user Not Verified', 403);
 
 export const userNotCteated = new AppError('faild when create user',400)
+export const userNotFound = new AppError('User Not Found.', 404);
+
 export const emailIsRequired = new AppError('Email is required',400)

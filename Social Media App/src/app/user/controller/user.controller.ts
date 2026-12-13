@@ -42,7 +42,8 @@ export class UserController {
       try {
         const fcmToken = req.body.fcmToken
      
-        const userId = req.user?.id
+        const userId = req.body.userId
+         console.log(req.body,"fbody")
         const getFcmToken = await this.userService.getFcmToken(fcmToken,userId)
         console.log(req.body,"fbody")
             res.json({ message: "ok", success: true ,data:getFcmToken});
