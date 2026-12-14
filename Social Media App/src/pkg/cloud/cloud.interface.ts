@@ -12,5 +12,6 @@ export interface ICloudProvider {
   uploadFile(file: Express.Multer.File,path:string): Promise<string>;
   deleteFile(fileUrl /*key */: string): Promise<void>;
   getFile(fileUrl /*key */: string): Promise<Buffer>;
+  generateReadUrl(key: string): Promise<string>;
   generatePreSignedUrl(file:Partial<Express.Multer.File>,path:string): Promise<string>;
 }

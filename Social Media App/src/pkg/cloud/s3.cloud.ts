@@ -49,6 +49,11 @@ export class S3CloudProvider implements ICloudProvider {
     await this.client.send(command);
         
   }
+  generateReadUrl(key: string): Promise<string> {
+    const command = new GetObjectCommand({ Bucket: this.bucketName, Key: key });
+    return getSignedUrl(this.client, command, { expiresIn: toSecounds(5, "m") });
+  }
+
   getFile(fileUrl /*key */: string): Promise<Buffer> {
     const command = new GetObjectCommand({
         Bucket: this.bucketName,
@@ -76,4 +81,4 @@ export class S3CloudProvider implements ICloudProvider {
         })
        return await getSignedUrl(this.client,command,{expiresIn:toSecounds(7,"h")})
     }
-} 
+}

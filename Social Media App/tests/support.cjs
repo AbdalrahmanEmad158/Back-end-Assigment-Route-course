@@ -86,8 +86,12 @@ replaceModule("lib/cloud/init", { s3CloudProvide4: {
     return key;
   },
   async deleteFile(key) {
-    if (state.cloudFailure) throw new Error("test storage failed");
+    if (state.cloudFailure || state.deleteFailure) throw new Error("test storage failed");
     state.removed.push(key);
+  },
+  async generateReadUrl(key) {
+    if (state.signFailure) throw new Error("test signing failed");
+    return "https://storage.invalid/read/" + encodeURIComponent(key);
   },
   async generatePreSignedUrl(file, folder) {
     if (state.cloudFailure) throw new Error("test storage failed");

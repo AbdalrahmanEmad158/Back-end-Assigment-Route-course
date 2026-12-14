@@ -24,6 +24,8 @@
 - commentsCounts
 - reactionsCounts
 - allowsComments Boolean
+- public or for friends only  deafult is public
+- image optional
 
 
 ## Comment/Reply

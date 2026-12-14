@@ -9,6 +9,9 @@ import { cacheProvider } from "../cache/init"
 import { s3CloudProvide4, s3CloudProvider } from "../cloud/init"
 import { initFirebase, initMailJet, initnodemailer } from "../notification/init"
 import { PostController } from "../../app/post/controller/post.controller"
+import { CommentController } from "../../app/comment/controller/comment.controller"
+import { CommentService } from "../../app/comment/service/comment.service"
+import { CommentRepository } from "../../app/comment/repository/comment.repository"
 import { AuthService } from "../../app/auth/service/auth.service"
 import { AuthController } from "../../app/auth/controller/auth.controller"
 import { AuthRepository } from "../../app/auth/repository/auth.repository"
@@ -26,6 +29,10 @@ container.registerSingleton(TOKENS.UserController,UserController)
 container.registerSingleton(TOKENS.PostRepository,PostRepository)
 container.registerSingleton(TOKENS.PostService,PostService)
 container.registerSingleton(TOKENS.PostController,PostController)
+
+container.registerSingleton(TOKENS.CommentRepository, CommentRepository)
+container.registerSingleton(TOKENS.CommentService, CommentService)
+container.registerSingleton(TOKENS.CommentController, CommentController)
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.CloudProvider, s3CloudProvide4);
