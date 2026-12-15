@@ -4,7 +4,7 @@ import jwt, { SignOptions } from "jsonwebtoken";
 import { Response } from "express";
 import { env } from "../../../lib/confiq/env";
 import * as timeUtility from "../../../pkg/utils/time";
-import { IUser } from "../../user/iterfaces/user.interface";
+import { IUser } from "../../user/interfaces/user.interface";
 import { TUserPayload } from "../../../lib/interface/userPayload.interface";
 import { invalidToken, noRoleProvided } from ".././errors";
 import { tokenTypesEnums } from "../../../lib/enums/tokenTypes.Enums";

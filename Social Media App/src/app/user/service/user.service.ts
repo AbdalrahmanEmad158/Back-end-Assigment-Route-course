@@ -7,12 +7,20 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { INotificationProvider } from "../../../pkg/notify/notify.interface";
 import { userNotFound } from "../errors";
+import { FriendRequestRepository } from "../repository/friend-request.repository";
+import { BlockListRepository } from "../repository/block-list.repository";
+import { FriendListRepository } from "../repository/friend-list.repository";
+import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 
 @injectable()
 export class UserService{
     constructor(@inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
                 @inject(TOKENS.CloudProvider) private readonly cloudProvider : ICloudProvider,
-                @inject(TOKENS.FirebaseProvider) private readonly fireBaseProvider : INotificationProvider){}
+                @inject(TOKENS.FirebaseProvider) private readonly fireBaseProvider : INotificationProvider,
+                @inject(TOKENS.FriendRequestRepository) private readonly friendRequestRepository: FriendRequestRepository,
+                   @inject(TOKENS.FriendListRepository) private readonly friendListRepository: FriendListRepository,
+              @inject(TOKENS.BlockListRepository) private readonly blockListRepository: BlockListRepository,
+             @inject(TOKENS.CacheProvider) private readonly cacheProvider: ICacheProvider){}
 
 
    
@@ -108,4 +116,146 @@ export class UserService{
     return "Success send notification";
 }
 
+
+  createFriendRequest = async(userId:string,receiverId: string) =>{
+          if (userId === receiverId) throw new AppError('you cannot send friend request to yourself', 400);
+
+     // check is already friends  
+       const friendsKey = `friends:${userId}`;
+    const isFriend = await this.cacheProvider.sIsMember(friendsKey, receiverId);
+        if (isFriend) throw new AppError('we are already friends', 400);
+
+     // check is blocked user
+        const isBlocked1 = await this.blockListRepository.findOneDocument({
+            userId: userId, blockedUserId: receiverId,
+        });// null - doc
+         if (isBlocked1) throw new AppError('you block this account', 403);
+
+         const isBlocked2 = await this.blockListRepository.findOneDocument({
+            userId: receiverId, blockedUserId: userId,
+        });// null - doc
+         if (isBlocked2) throw new AppError('you are blocked', 400);
+
+
+ // check is already have friend request
+           const friendRequest = await this.friendRequestRepository.findOneDocument({
+            $or: [
+                {senderId: userId, receiverId: receiverId},
+                {senderId: receiverId, receiverId: userId}
+            ]
+        });
+        if (friendRequest) throw new AppError('you already send a request or you already have a request ', 400);
+      
+          await this.friendRequestRepository.createDocument({
+            senderId: userId,
+            receiverId: receiverId,
+        });
+
+    }
+
+
+
+
+     acceptRequest =async(userId: string, requestId: string) =>{
+          const friendRequest = await this.friendRequestRepository.findOneDocument({_id: requestId});
+           if (!friendRequest) throw new AppError('friend request not found', 404);
+console.log(friendRequest,"_____",userId)
+
+  if (userId == friendRequest.senderId.toString()){
+            throw new AppError('you are not allowed to accept your request', 403);
+              }
+
+
+              if (userId != friendRequest.receiverId.toString()){
+            throw new AppError('you are not allowed to accept this request', 403);
+              }
+        await this.friendListRepository.createDocument({userId:userId,friendId:friendRequest.senderId})
+
+         const key1 = `friends:${userId}`;
+        const key2 = `friends:${friendRequest.senderId.toString()}`;
+        await this.cacheProvider.sAdd(key1,friendRequest.senderId.toString())
+        await this.cacheProvider.sAdd(key2,userId)
+
+        await this.friendRequestRepository.deleteDocument({_id:requestId})
+    }
+
+
+    async declineRequest(userId: string, requestId: string) {
+        // check request exists
+        const friendRequest = await this.friendRequestRepository.findOneDocument({_id: requestId});
+        if (!friendRequest) throw new AppError('friend request not found', 404);
+        // userId === receiverId
+        if (userId !== friendRequest.receiverId.toString())
+            throw new AppError('you are not allowed to decline this request', 403);
+        // remove from friend request list
+        await this.friendRequestRepository.deleteDocument({_id: requestId});
+    }
+
+         blockUser = async(userId: string, blockedUserId: string) =>{
+            if (userId==blockedUserId) {
+                 throw new AppError('you can not block your self', 403);
+            }
+                const youBloke= await this.blockListRepository.findOneDocument({userId: userId, blockedUserId: blockedUserId});
+                if (youBloke) {
+                       throw new AppError('you are block its account already', 403);
+                }
+                   const youAreBloked= await this.blockListRepository.findOneDocument({userId: blockedUserId, blockedUserId: userId});
+                    if (youAreBloked) {
+                       throw new AppError('you are blocked from account already', 403);
+                }
+        // add to block list
+        await this.blockListRepository.createDocument({userId: userId, blockedUserId: blockedUserId});
+       
+ 
+ // remove from friend req
+        await this.friendRequestRepository.deleteDocument({
+            $or: [
+                {senderId: userId, receiverId: blockedUserId},
+                {senderId: blockedUserId, receiverId:userId}
+            ]
+        })
+ // remove from friend list
+               await this.friendListRepository.deleteDocument({
+            $or: [
+                {userId: userId, friendId: blockedUserId},
+                {userId: blockedUserId, friendId: userId}
+            ]
+        })
+        // remove from cache
+        const key1 = `friends:${userId}`;
+        const key2 = `friends:${blockedUserId}`;
+        await this.cacheProvider.sRem(key1, blockedUserId);
+        await this.cacheProvider.sRem(key2, userId);
+    }
+
+
+        unBlockUser = async(userId: string, blockedUserId: string) =>{
+      this.blockListRepository.deleteDocument({
+        userId:userId,blockedUserId:blockedUserId
+      })
+    }
+
+       async unfriend(userId: string, friendId: string) {
+        const isFriend =   await this.friendListRepository.findOneDocument({
+            $or: [
+                {userId: userId, friendId: friendId},
+                {userId: friendId, friendId: userId}
+            ]
+        });
+
+        if (!isFriend) {
+            throw new AppError('you are not friend for this account already', 403);
+        }
+
+
+        await this.friendListRepository.deleteDocument({
+            $or: [
+                {userId: userId, friendId: friendId},
+                {userId: friendId, friendId: userId}
+            ]
+        });
+        // remove from cache
+        await this.cacheProvider.sRem(`friends:${userId}`, friendId);
+        await this.cacheProvider.sRem(`friends:${friendId}`, userId);
+    }
 } 

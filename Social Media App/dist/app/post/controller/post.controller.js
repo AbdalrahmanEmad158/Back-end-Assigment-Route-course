@@ -8,15 +8,60 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PostController = void 0;
 const tsyringe_1 = require("tsyringe");
+const tokens_1 = require("../../../lib/di/tokens");
+const validation_1 = __importDefault(require("../../../lib/validation/validation"));
+const dto_zod_1 = require("../dto/dto.zod");
+const errors_1 = require("../../auth/errors");
 let PostController = class PostController {
-    constructor() {
+    service;
+    constructor(service) {
+        this.service = service;
     }
+    createPost = async (req, res) => {
+        if (!req.user?._id)
+            throw errors_1.noTokenProvided;
+        const dto = (0, validation_1.default)(dto_zod_1.createPostSchema, req.body ?? {});
+        const data = await this.service.createPost(dto, req.user._id, req.file);
+        res.status(201).json({ success: true, message: "Post created", data });
+    };
+    getPosts = async (req, res) => {
+        const query = (0, validation_1.default)(dto_zod_1.getPostsQuerySchema, req.query);
+        const result = await this.service.getPosts(query);
+        res.json({ success: true, message: "Posts retrieved", ...result });
+    };
+    getPostById = async (req, res) => {
+        const { postId } = (0, validation_1.default)(dto_zod_1.postIdSchema, req.params);
+        const data = await this.service.getPostById(postId);
+        res.json({ success: true, message: "Post retrieved", data });
+    };
+    updatePost = async (req, res) => {
+        if (!req.user?._id)
+            throw errors_1.noTokenProvided;
+        const { postId } = (0, validation_1.default)(dto_zod_1.postIdSchema, req.params);
+        const dto = (0, validation_1.default)(dto_zod_1.updatePostSchema, req.body ?? {});
+        const data = await this.service.updatePost(postId, req.user._id.toString(), dto, req.file);
+        res.json({ success: true, message: "Post updated", data });
+    };
+    deletePost = async (req, res) => {
+        if (!req.user?._id)
+            throw errors_1.noTokenProvided;
+        const { postId } = (0, validation_1.default)(dto_zod_1.postIdSchema, req.params);
+        const data = await this.service.deletePost(postId, req.user._id.toString());
+        res.json({ success: true, message: "Post deleted", data });
+    };
 };
 exports.PostController = PostController;
 exports.PostController = PostController = __decorate([
     (0, tsyringe_1.injectable)(),
-    __metadata("design:paramtypes", [])
+    __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.PostService)),
+    __metadata("design:paramtypes", [Function])
 ], PostController);

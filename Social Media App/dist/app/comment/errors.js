@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.commentChanged = exports.commentDeleteForbidden = exports.notCommentOwner = exports.commentsDisabled = exports.parentCommentNotFound = exports.commentNotFound = void 0;
+const error_1 = require("../../lib/error/error");
+exports.commentNotFound = new error_1.AppError("Comment not found", 404);
+exports.parentCommentNotFound = new error_1.AppError("Parent comment not found", 404);
+exports.commentsDisabled = new error_1.AppError("Comments are disabled on this post", 403);
+exports.notCommentOwner = new error_1.AppError("Only the comment author can edit this comment", 403);
+exports.commentDeleteForbidden = new error_1.AppError("Only the comment or post author can delete this comment", 403);
+exports.commentChanged = new error_1.AppError("Comment changed. Reload and try again", 409);

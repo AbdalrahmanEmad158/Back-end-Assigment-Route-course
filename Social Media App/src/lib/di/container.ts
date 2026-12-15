@@ -15,6 +15,9 @@ import { CommentRepository } from "../../app/comment/repository/comment.reposito
 import { AuthService } from "../../app/auth/service/auth.service"
 import { AuthController } from "../../app/auth/controller/auth.controller"
 import { AuthRepository } from "../../app/auth/repository/auth.repository"
+import { FriendRequestRepository } from "../../app/user/repository/friend-request.repository"
+import { FriendListRepository } from "../../app/user/repository/friend-list.repository"
+import { BlockListRepository } from "../../app/user/repository/block-list.repository"
 
 container.registerSingleton(TOKENS.AuthRepository,AuthRepository)
 container.registerSingleton(TOKENS.AuthService,AuthService)
@@ -33,6 +36,13 @@ container.registerSingleton(TOKENS.PostController,PostController)
 container.registerSingleton(TOKENS.CommentRepository, CommentRepository)
 container.registerSingleton(TOKENS.CommentService, CommentService)
 container.registerSingleton(TOKENS.CommentController, CommentController)
+
+
+container.registerSingleton(TOKENS.FriendRequestRepository, FriendRequestRepository);
+container.registerSingleton(TOKENS.FriendListRepository, FriendListRepository);
+container.registerSingleton(TOKENS.BlockListRepository, BlockListRepository);
+
+
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.CloudProvider, s3CloudProvide4);

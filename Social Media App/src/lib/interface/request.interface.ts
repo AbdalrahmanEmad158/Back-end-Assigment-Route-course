@@ -1,5 +1,5 @@
 import { JwtPayload } from "jsonwebtoken";
-import { IUser } from "../../app/user/iterfaces/user.interface";
+import { IUser } from "../../app/user/interfaces/user.interface";
 
 // reopen
 declare module "express-serve-static-core" {

@@ -21,6 +21,7 @@ const node_fs_1 = __importDefault(require("node:fs"));
 const error_1 = require("../../../lib/error/error");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
+const errors_1 = require("../errors");
 let UserService = class UserService {
     userRepository;
     cloudProvider;
@@ -44,7 +45,7 @@ let UserService = class UserService {
     deleteProfilePicture = async (userId) => {
         const user = await this.userRepository.findOneDocument({ _id: userId });
         if (!user) {
-            throw new Error("User not found");
+            throw errors_1.userNotFound;
         }
         if (!user.profilePicPath) {
             throw new error_1.AppError("User does not have a profile picture", 404);
@@ -58,22 +59,41 @@ let UserService = class UserService {
     getFcmToken = async (fcmToken, userId) => {
         const user = await this.userRepository.findOneDocument({ _id: userId });
         if (!user) {
-            throw new Error("User not found");
+            throw errors_1.userNotFound;
         }
-        this.userRepository.findOneAndUpdateDocument({ _id: user._id }, { $addToSet: { FCMTokens: fcmToken } });
+        await this.userRepository.findOneAndUpdateDocument({ _id: user._id }, { $addToSet: { FCMTokens: fcmToken } });
         return "success save token";
     };
     sendNotification = async (userId, title, body) => {
-        const user = await this.userRepository.findOneDocument({ _id: userId });
+        const user = await this.userRepository.findOneDocument({
+            _id: userId
+        });
         if (!user) {
-            throw new Error("User not found");
+            throw new error_1.AppError("User not found", 404);
         }
-        if (!user.FCMTokens?.[0]) {
-            throw new error_1.AppError("there is no fcm token assign to this user", 400);
+        if (!user.FCMTokens?.length) {
+            throw new error_1.AppError("No FCM tokens found", 400);
         }
-        console.log("test : ", user?.FCMTokens[0]);
-        await this.fireBaseProvider.send(user?.FCMTokens[0], title, body);
-        return "succes send notification";
+        let sentCount = 0;
+        for (const token of user.FCMTokens) {
+            try {
+                await this.fireBaseProvider.send(token, title, body);
+                sentCount++;
+            }
+            catch (error) {
+                if (error.code ===
+                    "messaging/registration-token-not-registered") {
+                    await this.userRepository.findOneAndUpdateDocument({ _id: user._id }, { $pull: { FCMTokens: token } });
+                }
+                else {
+                    throw error;
+                }
+            }
+        }
+        if (sentCount === 0) {
+            throw new error_1.AppError("No valid FCM tokens", 400);
+        }
+        return "Success send notification";
     };
 };
 exports.UserService = UserService;

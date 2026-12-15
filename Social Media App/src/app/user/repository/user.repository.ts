@@ -1,6 +1,6 @@
 import { HydratedDocument } from "mongoose";
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
-import { IUser } from "../iterfaces/user.interface";
+import { IUser } from "../interfaces/user.interface";
 import { userDocument, userModel } from "../model/user.model";
 import { injectable } from "tsyringe";
 

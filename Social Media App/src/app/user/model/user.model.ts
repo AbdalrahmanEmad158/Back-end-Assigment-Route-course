@@ -1,6 +1,6 @@
 import { HydratedDocument, model, Schema } from "mongoose";
 import { genderEnums, providerEnums} from "../../auth/enums/enums";
-import { IUser } from "../iterfaces/user.interface";
+import { IUser } from "../interfaces/user.interface";
 import { roleEnums } from "../../../lib/enums/role.enums";
 
 

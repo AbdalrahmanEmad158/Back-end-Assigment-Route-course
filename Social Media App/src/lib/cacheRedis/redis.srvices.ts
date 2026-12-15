@@ -62,3 +62,19 @@ export function calcTtl(expire: number): number {
  const currentTime = Math.ceil(Date.now()/1000)       
     return Math.ceil(expire-currentTime)
 }
+
+export function redissAdd(key: string, value: string): Promise<number> {
+  return redisClient.sAdd(key, value);
+}
+
+export function redissIsMember(key: string, value: string): Promise<number> {
+  return redisClient.sIsMember(key, value)
+}
+
+export function redissMembers(key: string): Promise<string[]> {
+  return redisClient.sMembers(key);
+}
+
+export function redissRem(key: string, value: string): Promise<number> {
+  return redisClient.sRem(key,value);
+}

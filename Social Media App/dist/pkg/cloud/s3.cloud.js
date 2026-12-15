@@ -35,6 +35,10 @@ class S3CloudProvider {
         });
         await this.client.send(command);
     };
+    generateReadUrl(key) {
+        const command = new client_s3_1.GetObjectCommand({ Bucket: this.bucketName, Key: key });
+        return (0, s3_request_presigner_1.getSignedUrl)(this.client, command, { expiresIn: (0, time_1.toSecounds)(5, "m") });
+    }
     getFile(fileUrl /*key */) {
         const command = new client_s3_1.GetObjectCommand({
             Bucket: this.bucketName,

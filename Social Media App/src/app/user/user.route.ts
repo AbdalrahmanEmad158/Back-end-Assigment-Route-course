@@ -32,4 +32,9 @@ userRouter.delete(
 userRouter.post('/save-token', userController.getFcmToken);
 
 userRouter.post('/send-notification',userController.sendNotification);
-
+userRouter.post('/create-friend-request', authGuard, userController.createFriendRequest);
+userRouter.post('/accept-friend-request/:requestId', authGuard, userController.acceptFriendRequest);
+userRouter.post('/decline-friend-request/:requestId', authGuard, userController.declineFriendRequest);
+userRouter.post('/block-user', authGuard, userController.blockUser);
+userRouter.post('/block-user', authGuard, userController.unBlockUser);
+userRouter.post('/un-friend', authGuard, userController.unFriend);

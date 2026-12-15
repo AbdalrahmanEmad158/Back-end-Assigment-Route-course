@@ -1,2 +1,22 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.postRouter = void 0;
+const express_1 = require("express");
+const guard_1 = require("../../lib/auth/guard");
+const container_1 = __importDefault(require("../../lib/di/container"));
+const tokens_1 = require("../../lib/di/tokens");
+const comment_route_1 = require("../comment/comment.route");
+const post_middleware_1 = require("./middleware/post.middleware");
+const postController = container_1.default.resolve(tokens_1.TOKENS.PostController);
+exports.postRouter = (0, express_1.Router)();
+exports.postRouter.use(guard_1.authGuard, post_middleware_1.checkPostAccess);
+exports.postRouter.use("/:postId/comment", comment_route_1.commentRouter);
+exports.postRouter.post("/", post_middleware_1.uploadPostImage, postController.createPost);
+exports.postRouter.get("/", postController.getPosts);
+exports.postRouter.get("/:postId", postController.getPostById);
+exports.postRouter.patch("/:postId", post_middleware_1.uploadPostImage, postController.updatePost);
+exports.postRouter.delete("/:postId", postController.deletePost);
+exports.postRouter.use(post_middleware_1.handlePostError);

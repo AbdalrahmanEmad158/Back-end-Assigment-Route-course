@@ -16,7 +16,8 @@ class FirebaseProvider {
         console.log("____________________123____");
         console.log(to, title, body);
         const message = { token: to, notification: { title, body } };
-        await (0, messaging_1.getMessaging)(this.client).send({ token: to, notification: { title, body } });
+        await (0, messaging_1.getMessaging)(this.client).send({ token: to, notification: { title, body }
+        });
     }
 }
 exports.FirebaseProvider = FirebaseProvider;

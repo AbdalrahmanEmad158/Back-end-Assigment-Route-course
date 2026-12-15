@@ -66,6 +66,75 @@ export class UserController {
       }
     }
 
+
+     createFriendRequest = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {receiverId} = req.body;
+            const userId = req.user?._id?.toString() as string ;
+            await this.userService.createFriendRequest(userId, receiverId);
+            res.json({message: "Friend request sent successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+      acceptFriendRequest = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {requestId} = req.params;
+            const userId = req.user?._id?.toString() as string
+            await this.userService.acceptRequest(userId, requestId as string);
+            res.json({message: "Friend request accepted successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+     declineFriendRequest = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {requestId} = req.params;
+            const userId = req.user?._id?.toString() as string
+            await this.userService.declineRequest(userId, requestId as string);
+            res.json({message: "Friend request decline successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+
+       blockUser = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {blockedUserId} = req.body;
+           const userId = req.user?._id?.toString() as string
+            await this.userService.blockUser(userId as string, blockedUserId as string);
+            res.json({message: "block friend successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+
+      unBlockUser = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {blockedUserId} = req.body;
+           const userId = req.user?._id?.toString() as string
+            await this.userService.unBlockUser(userId as string, blockedUserId as string);
+            res.json({message: "un block friend successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+
+       unFriend = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const {friendId} = req.body;
+           const userId = req.user?._id?.toString() as string
+            await this.userService.unfriend(userId as string, friendId as string);
+            res.json({message: "un friend successfully", success: true});
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 
