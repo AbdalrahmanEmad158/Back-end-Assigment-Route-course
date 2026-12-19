@@ -16,9 +16,6 @@ const  userRepository = container.resolve<UserRepository>(TOKENS.UserRepository)
 
 export const addPostResolver = async function(parent:any,args:CreatePostDto,context:any) {
     const payload = graphQlAuthGuard(context)
-    const headers = context.headers
-      console.log("context"+context)
-    console.log("headers"+headers)
     const userId = new Types.ObjectId(payload.sub)
     const post = await postService.createPost(args,userId);
     if (!post) {
