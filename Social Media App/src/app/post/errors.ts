@@ -9,3 +9,5 @@ export const invalidImage = new AppError("Provide one valid JPEG or PNG image", 
 export const imageTooLarge = new AppError("Image exceeds 5 MB", 413);
 export const imageUnavailable = new AppError("Post image storage unavailable", 502);
 export const postChanged = new AppError("Post changed. Reload and try again", 409);
+export const postNotCreated = new AppError("error when post create", 409);
+

@@ -64,6 +64,21 @@ const user =await userRepo.findOneByIdDocument(payload.sub as string)
 }
 
 
+export const graphQlAuthGuard =(context: any)  => {
+ try {
+   const authorization  = context.headers.authorization;
+  if (!authorization) throw new AppError("Authorization required",403);
+  const token :any = authorization.split(' ')[1];
+  if (!token) throw noTokenProvided;
+
+  const payload = jwt.verify(token, env.jwt.userAccessSecret) as JwtPayload;
+return payload
+ } catch (error) {
+  throw error
+ }
+}
+
+
 
 
 /*
