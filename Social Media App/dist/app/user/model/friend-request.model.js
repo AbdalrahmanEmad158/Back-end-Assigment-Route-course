@@ -6,6 +6,9 @@ const schema = new mongoose_1.Schema({
     senderId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },
     receiverId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },
 }, {
-    timestamps: { updatedAt: false },
+    timestamps: {
+        updatedAt: false,
+        //createdAt:true
+    },
 });
 exports.FriendRequest = (0, mongoose_1.model)("FriendRequest", schema);

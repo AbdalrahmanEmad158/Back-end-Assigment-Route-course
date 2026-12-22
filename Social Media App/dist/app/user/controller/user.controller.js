@@ -54,6 +54,7 @@ const tokens_1 = require("../../../lib/di/tokens");
 const user_service_1 = require("../service/user.service");
 const userDto = __importStar(require("../dto/dto.zod"));
 const validation_1 = __importDefault(require("../../../lib/validation/validation"));
+const dto_zod_1 = require("../dto/dto.zod");
 let UserController = class UserController {
     userService;
     constructor(userService) {
@@ -108,6 +109,103 @@ let UserController = class UserController {
             console.log(req.body, "fbody");
             const sendNotification = await this.userService.sendNotification(userId, title, body);
             res.json({ message: "ok", success: true, data: sendNotification });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    createFriendRequest = async (req, res, next) => {
+        try {
+            const { receiverId } = req.body;
+            const userId = req.user?._id?.toString();
+            await this.userService.createFriendRequest(userId, receiverId);
+            res.json({ message: "Friend request sent successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    acceptFriendRequest = async (req, res, next) => {
+        try {
+            const { requestId } = req.params;
+            const userId = req.user?._id?.toString();
+            await this.userService.acceptRequest(userId, requestId);
+            res.json({ message: "Friend request accepted successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    declineFriendRequest = async (req, res, next) => {
+        try {
+            const { requestId } = req.params;
+            const userId = req.user?._id?.toString();
+            await this.userService.declineRequest(userId, requestId);
+            res.json({ message: "Friend request decline successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    blockUser = async (req, res, next) => {
+        try {
+            const { blockedUserId } = req.body;
+            const userId = req.user?._id?.toString();
+            await this.userService.blockUser(userId, blockedUserId);
+            res.json({ message: "block friend successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    unBlockUser = async (req, res, next) => {
+        try {
+            const { blockedUserId } = req.body;
+            const userId = req.user?._id?.toString();
+            await this.userService.unBlockUser(userId, blockedUserId);
+            res.json({ message: "un block friend successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    unFriend = async (req, res, next) => {
+        try {
+            const { friendId } = req.body;
+            const userId = req.user?._id?.toString();
+            await this.userService.unfriend(userId, friendId);
+            res.json({ message: "un friend successfully", success: true });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    createGroup = async (req, res, next) => {
+        try {
+            const data = (0, validation_1.default)(dto_zod_1.CreateGroupSchema, req.body);
+            const userId = req.user?._id?.toString();
+            const group = await this.userService.createGroup(userId, data);
+            res.json({ message: "group created successfully", success: true, data: { group } });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getMyGroups = async (req, res, next) => {
+        try {
+            const userId = req.user?._id?.toString();
+            const groups = await this.userService.getGroups(userId);
+            res.json({ message: "get your groups successfully", success: true, data: { groups } });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getAllFreinds = async (req, res, next) => {
+        try {
+            const userId = req.user?._id?.toString();
+            const freinds = await this.userService.getAllFreinds(userId);
+            res.json({ message: "get your friends successfully", success: true, data: { freinds } });
         }
         catch (error) {
             next(error);

@@ -285,7 +285,7 @@ const otpExist = await otpRepo.getOtpByEmail(email)
 this.userRepository.findOneAndUpdateDocument({_id:userExist._id},{$addToSet:{FCMTokens:fcmToken}})
     await redisDel(`revoke_all_sessions_${userExist._id}`);
     // this.fireBaseProvider.send(fcmToken,"social app","welcome back")
-    return generateAuthTokens(userExist);
+    return {tokens:generateAuthTokens(userExist),user:userExist};
   };
 
   verifyCode2StepVerification = async (email: string, code: string) => {

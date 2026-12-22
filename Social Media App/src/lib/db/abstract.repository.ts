@@ -1,4 +1,4 @@
-import { DeleteResult, HydratedDocument, Model ,QueryFilter,QueryOptions,Types, UpdateQuery} from "mongoose";
+import { DeleteResult, HydratedDocument, Model ,ProjectionType,QueryFilter,QueryOptions,Types, UpdateQuery} from "mongoose";
 export abstract class AbstractRepository<T> {
 
    protected constructor(protected readonly model : Model<T>) {
@@ -24,6 +24,11 @@ export abstract class AbstractRepository<T> {
     async findOneDocument(filter:QueryFilter<T>, options?: QueryOptions<T>) :Promise<HydratedDocument<T> | null>
      {
         return this.model.findOne(filter, options);
+    }
+
+     async findDocuments(filter:QueryFilter<T>,projection?:ProjectionType<T>, options?: QueryOptions<T>) :Promise<HydratedDocument<T>[] >
+     {
+        return this.model.find(filter, projection,options,);
     }
 
     async findOneByIdDocument(id:string, options?: QueryOptions<T>) :Promise<HydratedDocument<T> | null>

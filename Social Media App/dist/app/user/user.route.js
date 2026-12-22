@@ -16,3 +16,12 @@ exports.userRouter.post('/get-presigned-url', guard_1.authGuard, userController.
 exports.userRouter.delete('/delete-profile-pic', guard_1.authGuard, userController.deleteProfilePicture);
 exports.userRouter.post('/save-token', userController.getFcmToken);
 exports.userRouter.post('/send-notification', userController.sendNotification);
+exports.userRouter.post('/create-friend-request', guard_1.authGuard, userController.createFriendRequest);
+exports.userRouter.post('/accept-friend-request/:requestId', guard_1.authGuard, userController.acceptFriendRequest);
+exports.userRouter.post('/decline-friend-request/:requestId', guard_1.authGuard, userController.declineFriendRequest);
+exports.userRouter.post('/block-user', guard_1.authGuard, userController.blockUser);
+exports.userRouter.post('/un-block-user', guard_1.authGuard, userController.unBlockUser);
+exports.userRouter.post('/un-friend', guard_1.authGuard, userController.unFriend);
+exports.userRouter.post('/group', guard_1.authGuard, userController.createGroup);
+exports.userRouter.get('/group', guard_1.authGuard, userController.getMyGroups);
+exports.userRouter.get('/friends', guard_1.authGuard, userController.getAllFreinds);

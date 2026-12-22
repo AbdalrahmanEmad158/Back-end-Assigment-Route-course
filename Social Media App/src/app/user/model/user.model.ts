@@ -138,15 +138,15 @@ const UserSchema = new Schema<IUser>(
 
 
 
-/*
 
-userSchema.virtual("fullName").get(function() {
+
+UserSchema.virtual("fullName").get(function() {
   return `${this.firstName} ${this.lastName}`;
 });
 
 
-userSchema.set("toJSON", { virtuals: true });
-userSchema.set("toObject", { virtuals: true });
-*/
+UserSchema.set("toJSON", { virtuals: true });
+UserSchema.set("toObject", { virtuals: true });
+
 
 export const userModel = model<IUser>("User",UserSchema);

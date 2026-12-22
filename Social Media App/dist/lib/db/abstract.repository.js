@@ -18,6 +18,9 @@ class AbstractRepository {
     async findOneDocument(filter, options) {
         return this.model.findOne(filter, options);
     }
+    async findDocuments(filter, projection, options) {
+        return this.model.find(filter, projection, options);
+    }
     async findOneByIdDocument(id, options) {
         return this.model.findById(id, options);
     }

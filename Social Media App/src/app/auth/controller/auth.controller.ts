@@ -80,13 +80,14 @@ export class AuthController {
       return res.json({ message: "check your inbox, we sent OTP", success: true });
      }
      console.log(tokens)
-    setCookies(res,tokens.accessToken,tokens.refreshToken)
+    setCookies(res,tokens.tokens.accessToken,tokens.tokens.refreshToken)
 
      return res.status(200).json({
         success : true ,
         message : "user login successful",
-        accessToken : tokens.accessToken,
-        refreshToken : tokens.refreshToken,
+        accessToken : tokens.tokens.accessToken,
+        refreshToken : tokens.tokens.refreshToken,
+        user:tokens.user
      })
    }
     catch (error) {

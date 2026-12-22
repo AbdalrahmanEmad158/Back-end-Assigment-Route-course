@@ -62,5 +62,17 @@ class RedisCacheProvider {
             return null;
         }
     }
+    sAdd(key, value) {
+        return this.client.sadd(key, value);
+    }
+    sIsMember(key, value) {
+        return this.client.sismember(key, value);
+    }
+    sMembers(key) {
+        return this.client.smembers(key);
+    }
+    sRem(key, value) {
+        return this.client.srem(key, value);
+    }
 }
 exports.RedisCacheProvider = RedisCacheProvider;

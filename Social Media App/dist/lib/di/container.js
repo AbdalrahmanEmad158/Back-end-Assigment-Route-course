@@ -17,6 +17,11 @@ const comment_repository_1 = require("../../app/comment/repository/comment.repos
 const auth_service_1 = require("../../app/auth/service/auth.service");
 const auth_controller_1 = require("../../app/auth/controller/auth.controller");
 const auth_repository_1 = require("../../app/auth/repository/auth.repository");
+const friend_request_repository_1 = require("../../app/user/repository/friend-request.repository");
+const friend_list_repository_1 = require("../../app/user/repository/friend-list.repository");
+const block_list_repository_1 = require("../../app/user/repository/block-list.repository");
+const group_repository_1 = require("../../app/user/repository/group.repository");
+const message_repository_1 = require("../../app/user/repository/message.repository");
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.AuthRepository, auth_repository_1.AuthRepository);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.AuthService, auth_service_1.AuthService);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.AuthController, auth_controller_1.AuthController);
@@ -29,6 +34,11 @@ tsyringe_1.container.registerSingleton(tokens_1.TOKENS.PostController, post_cont
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentRepository, comment_repository_1.CommentRepository);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentService, comment_service_1.CommentService);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentController, comment_controller_1.CommentController);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.FriendRequestRepository, friend_request_repository_1.FriendRequestRepository);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.FriendListRepository, friend_list_repository_1.FriendListRepository);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.BlockListRepository, block_list_repository_1.BlockListRepository);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.GroupRepository, group_repository_1.GroupRepository);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.MessageRepository, message_repository_1.MessageRepository);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CacheProvider, init_1.cacheProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CloudProvider, init_2.s3CloudProvide4);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.NodeMailerProvider, init_3.initnodemailer);

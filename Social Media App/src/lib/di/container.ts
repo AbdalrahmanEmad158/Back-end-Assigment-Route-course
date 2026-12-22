@@ -18,6 +18,8 @@ import { AuthRepository } from "../../app/auth/repository/auth.repository"
 import { FriendRequestRepository } from "../../app/user/repository/friend-request.repository"
 import { FriendListRepository } from "../../app/user/repository/friend-list.repository"
 import { BlockListRepository } from "../../app/user/repository/block-list.repository"
+import { GroupRepository } from "../../app/user/repository/group.repository"
+import { MessageRepository } from "../../app/user/repository/message.repository"
 
 container.registerSingleton(TOKENS.AuthRepository,AuthRepository)
 container.registerSingleton(TOKENS.AuthService,AuthService)
@@ -41,6 +43,9 @@ container.registerSingleton(TOKENS.CommentController, CommentController)
 container.registerSingleton(TOKENS.FriendRequestRepository, FriendRequestRepository);
 container.registerSingleton(TOKENS.FriendListRepository, FriendListRepository);
 container.registerSingleton(TOKENS.BlockListRepository, BlockListRepository);
+container.registerSingleton(TOKENS.GroupRepository, GroupRepository);
+container.registerSingleton(TOKENS.MessageRepository, MessageRepository);
+
 
 
 

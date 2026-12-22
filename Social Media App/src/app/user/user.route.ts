@@ -36,5 +36,8 @@ userRouter.post('/create-friend-request', authGuard, userController.createFriend
 userRouter.post('/accept-friend-request/:requestId', authGuard, userController.acceptFriendRequest);
 userRouter.post('/decline-friend-request/:requestId', authGuard, userController.declineFriendRequest);
 userRouter.post('/block-user', authGuard, userController.blockUser);
-userRouter.post('/block-user', authGuard, userController.unBlockUser);
+userRouter.post('/un-block-user', authGuard, userController.unBlockUser);
 userRouter.post('/un-friend', authGuard, userController.unFriend);
+userRouter.post('/group', authGuard, userController.createGroup);
+userRouter.get('/groups', authGuard, userController.getMyGroups)
+userRouter.get('/friends', authGuard, userController.getAllFreinds)

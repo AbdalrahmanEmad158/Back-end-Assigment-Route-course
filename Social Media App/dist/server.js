@@ -13,11 +13,13 @@ const connection_1 = require("./lib/db/connection");
 const env_1 = require("./lib/confiq/env");
 const redisClient_1 = require("./lib/cacheRedis/redisClient");
 const init_1 = require("./lib/notification/init");
+const socket_1 = require("./lib/socket-io/socket");
 const app = (0, app_1.createApp)();
 const server = node_http_1.default.createServer(app);
 async function startServer() {
     try {
         await (0, connection_1.connectDB)();
+        (0, socket_1.initSocket)(server);
         server.listen(process.env.PORT || env_1.env.port, () => {
             logger_1.logger.info(`Server is running on port ${process.env.PORT || env_1.env.port}`);
         });

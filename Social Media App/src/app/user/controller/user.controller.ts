@@ -5,6 +5,9 @@ import { TOKENS } from "../../../lib/di/tokens";
 import { UserService } from "../service/user.service";
 import * as userDto from "../dto/dto.zod"
 import validateBody from "../../../lib/validation/validation";
+import {CreateGroupDTO} from "../dto/dto"
+import {CreateGroupSchema} from "../dto/dto.zod"
+
 
 @injectable()
 export class UserController {
@@ -135,6 +138,40 @@ export class UserController {
             next(error);
         }
     }
+
+    createGroup = async (req: Request, res: Response, next: NextFunction) : Promise<void> => {
+  try {
+    const data:CreateGroupDTO = validateBody(CreateGroupSchema,req.body)
+    const userId  = req.user?._id?.toString();
+    const group = await this.userService.createGroup(userId!, data);
+    res.json({message: "group created successfully", success: true, data: {group}});
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+   getMyGroups = async (req: Request, res: Response, next: NextFunction) : Promise<void> => {
+  try {
+   
+    const userId  = req.user?._id?.toString();
+    const groups = await this.userService.getGroups(userId!);
+    res.json({message: "get your groups successfully", success: true, data: {groups}});
+  } catch (error) {
+    next(error);
+  }
+}
+
+   getAllFreinds = async (req: Request, res: Response, next: NextFunction) : Promise<void> => {
+  try {
+   
+    const userId  = req.user?._id?.toString();
+    const friends = await this.userService.getAllFreinds(userId!);
+    res.json({message: "get your friends successfully", success: true, data: {friends}});
+  } catch (error) {
+    next(error);
+  }
+}
 }
 
 

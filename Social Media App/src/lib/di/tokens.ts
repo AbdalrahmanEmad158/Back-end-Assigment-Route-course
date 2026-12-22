@@ -15,9 +15,12 @@ export const TOKENS = {
   CommentRepository: Symbol('CommentRepository'),
   AuthRepository: Symbol('AuthRepository'),
 
+  
 FriendRequestRepository: Symbol('FriendRequestRepository'),
 FriendListRepository: Symbol('FriendListRepository'),
 BlockListRepository: Symbol('BlockListRepository'),
+MessageRepository: Symbol('MessageRepository'),
+GroupRepository: Symbol('GroupRepository'),
 
   CloudProvider: Symbol('CloudProvider'),
   CacheProvider: Symbol('CacheProvider'),

@@ -1,4 +1,4 @@
-import z from "zod"
+import z, { string } from "zod"
 import { roleEnums } from "../../../lib/enums/role.enums.js"
 import { Types } from "mongoose";
 
@@ -21,5 +21,13 @@ export const saveTokenDto =z.object({
   
   
 })//.strict()
+
+
+export const CreateGroupSchema =z.object({
+   name: z.string(),
+   users:z.array(z.string()||Types.ObjectId)
+})
+ 
+
 
 

@@ -1,5 +1,5 @@
 import { createApp } from "./app";
-import http from "node:http";
+import http, { ServerResponse } from "node:http";
 import mongoose from "mongoose";
 
 
@@ -11,6 +11,8 @@ import { connectDB } from "./lib/db/connection";
 import {env} from "./lib/confiq/env";
 import { redisConnection } from "./lib/cacheRedis/redisClient";
 import {initnodemailer} from "./lib/notification/init";
+import {Server} from "socket.io"
+import { initSocket } from "./lib/socket-io/socket";
 
 const app = createApp();
 
@@ -20,6 +22,7 @@ async function startServer()
 {
   try {
       await connectDB();
+      initSocket(server)
        server.listen(process.env.PORT||env.port, () => {
       logger.info(`Server is running on port ${process.env.PORT||env.port}`);
     }
@@ -55,3 +58,4 @@ async function shutDown() {
 process.on("SIGINT", shutDown);
 process.on("SIGTERM", shutDown);
 startServer()
+ 

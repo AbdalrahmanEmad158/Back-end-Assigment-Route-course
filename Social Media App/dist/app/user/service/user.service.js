@@ -22,14 +22,29 @@ const error_1 = require("../../../lib/error/error");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
 const errors_1 = require("../errors");
+const friend_request_repository_1 = require("../repository/friend-request.repository");
+const block_list_repository_1 = require("../repository/block-list.repository");
+const friend_list_repository_1 = require("../repository/friend-list.repository");
+const group_repository_1 = require("../repository/group.repository");
+const mongoose_1 = require("mongoose");
 let UserService = class UserService {
     userRepository;
     cloudProvider;
     fireBaseProvider;
-    constructor(userRepository, cloudProvider, fireBaseProvider) {
+    friendRequestRepository;
+    friendListRepository;
+    blockListRepository;
+    cacheProvider;
+    groupRepository;
+    constructor(userRepository, cloudProvider, fireBaseProvider, friendRequestRepository, friendListRepository, blockListRepository, cacheProvider, groupRepository) {
         this.userRepository = userRepository;
         this.cloudProvider = cloudProvider;
         this.fireBaseProvider = fireBaseProvider;
+        this.friendRequestRepository = friendRequestRepository;
+        this.friendListRepository = friendListRepository;
+        this.blockListRepository = blockListRepository;
+        this.cacheProvider = cacheProvider;
+        this.groupRepository = groupRepository;
     }
     uploadProfilePicture = async (file, userId) => {
         const buffer = node_fs_1.default.readFileSync(file.path);
@@ -95,6 +110,166 @@ let UserService = class UserService {
         }
         return "Success send notification";
     };
+    createFriendRequest = async (userId, receiverId) => {
+        if (userId === receiverId)
+            throw new error_1.AppError('you cannot send friend request to yourself', 400);
+        // check is already friends  
+        const friendsKey = `friends:${userId}`;
+        const isFriend = await this.cacheProvider.sIsMember(friendsKey, receiverId);
+        if (isFriend)
+            throw new error_1.AppError('we are already friends', 400);
+        // check is blocked user
+        const isBlocked1 = await this.blockListRepository.findOneDocument({
+            userId: userId, blockedUserId: receiverId,
+        }); // null - doc
+        if (isBlocked1)
+            throw new error_1.AppError('you block this account', 403);
+        const isBlocked2 = await this.blockListRepository.findOneDocument({
+            userId: receiverId, blockedUserId: userId,
+        }); // null - doc
+        if (isBlocked2)
+            throw new error_1.AppError('you are blocked', 400);
+        // check is already have friend request
+        const friendRequest = await this.friendRequestRepository.findOneDocument({
+            $or: [
+                { senderId: userId, receiverId: receiverId },
+                { senderId: receiverId, receiverId: userId }
+            ]
+        });
+        if (friendRequest)
+            throw new error_1.AppError('you already send a request or you already have a request ', 400);
+        await this.friendRequestRepository.createDocument({
+            senderId: userId,
+            receiverId: receiverId,
+        });
+    };
+    acceptRequest = async (userId, requestId) => {
+        const friendRequest = await this.friendRequestRepository.findOneDocument({ _id: requestId });
+        if (!friendRequest)
+            throw new error_1.AppError('friend request not found', 404);
+        console.log(friendRequest, "_____", userId);
+        if (userId == friendRequest.senderId.toString()) {
+            throw new error_1.AppError('you are not allowed to accept your request', 403);
+        }
+        if (userId != friendRequest.receiverId.toString()) {
+            throw new error_1.AppError('you are not allowed to accept this request', 403);
+        }
+        await this.friendListRepository.createDocument({ userId: userId, friendId: friendRequest.senderId });
+        const key1 = `friends:${userId}`;
+        const key2 = `friends:${friendRequest.senderId.toString()}`;
+        await this.cacheProvider.sAdd(key1, friendRequest.senderId.toString());
+        await this.cacheProvider.sAdd(key2, userId);
+        await this.friendRequestRepository.deleteDocument({ _id: requestId });
+    };
+    async declineRequest(userId, requestId) {
+        // check request exists
+        const friendRequest = await this.friendRequestRepository.findOneDocument({ _id: requestId });
+        if (!friendRequest)
+            throw new error_1.AppError('friend request not found', 404);
+        // userId === receiverId
+        if (userId !== friendRequest.receiverId.toString())
+            throw new error_1.AppError('you are not allowed to decline this request', 403);
+        // remove from friend request list
+        await this.friendRequestRepository.deleteDocument({ _id: requestId });
+    }
+    blockUser = async (userId, blockedUserId) => {
+        if (userId == blockedUserId) {
+            throw new error_1.AppError('you can not block your self', 403);
+        }
+        const youBloke = await this.blockListRepository.findOneDocument({ userId: userId, blockedUserId: blockedUserId });
+        if (youBloke) {
+            throw new error_1.AppError('you are block its account already', 403);
+        }
+        const youAreBloked = await this.blockListRepository.findOneDocument({ userId: blockedUserId, blockedUserId: userId });
+        if (youAreBloked) {
+            throw new error_1.AppError('you are blocked from account already', 403);
+        }
+        // add to block list
+        await this.blockListRepository.createDocument({ userId: userId, blockedUserId: blockedUserId });
+        // remove from friend req
+        await this.friendRequestRepository.deleteDocument({
+            $or: [
+                { senderId: userId, receiverId: blockedUserId },
+                { senderId: blockedUserId, receiverId: userId }
+            ]
+        });
+        // remove from friend list
+        await this.friendListRepository.deleteDocument({
+            $or: [
+                { userId: userId, friendId: blockedUserId },
+                { userId: blockedUserId, friendId: userId }
+            ]
+        });
+        // remove from cache
+        const key1 = `friends:${userId}`;
+        const key2 = `friends:${blockedUserId}`;
+        await this.cacheProvider.sRem(key1, blockedUserId);
+        await this.cacheProvider.sRem(key2, userId);
+    };
+    unBlockUser = async (userId, blockedUserId) => {
+        this.blockListRepository.deleteDocument({
+            userId: userId, blockedUserId: blockedUserId
+        });
+    };
+    async unfriend(userId, friendId) {
+        const isFriend = await this.friendListRepository.findOneDocument({
+            $or: [
+                { userId: userId, friendId: friendId },
+                { userId: friendId, friendId: userId }
+            ]
+        });
+        if (!isFriend) {
+            throw new error_1.AppError('you are not friend for this account already', 403);
+        }
+        await this.friendListRepository.deleteDocument({
+            $or: [
+                { userId: userId, friendId: friendId },
+                { userId: friendId, friendId: userId }
+            ]
+        });
+        // remove from cache
+        await this.cacheProvider.sRem(`friends:${userId}`, friendId);
+        await this.cacheProvider.sRem(`friends:${friendId}`, userId);
+    }
+    async createGroup(userId, createGroupDTO) {
+        createGroupDTO.users?.push(userId);
+        createGroupDTO;
+        const createGroupData = await this.groupRepository.createDocument({
+            name: createGroupDTO.name,
+            users: createGroupDTO.users,
+            roomId: crypto.randomUUID(),
+            admins: [userId]
+        });
+        return createGroupData;
+    }
+    async getGroups(userId) {
+        const userObjectId = new mongoose_1.Types.ObjectId(userId);
+        return this.groupRepository.findDocuments({ users: userObjectId });
+    }
+    async getAllFreinds(userId) {
+        const getAllFreinds = await this.friendListRepository.findDocuments({
+            $or: [
+                { userId: userId },
+                { friendId: userId }
+            ]
+        }, {}, {
+            populate: [
+                { path: "userId", select: "-password" },
+                { path: "friendId", select: "-password" }
+            ]
+        });
+        getAllFreinds?.map(f => {
+            if (f.userId._id == userId) {
+                const { userId, ...rest } = f;
+                return rest;
+            }
+            else {
+                const { friendId, ...rest } = f;
+                return rest;
+            }
+        });
+        return getAllFreinds;
+    }
 };
 exports.UserService = UserService;
 exports.UserService = UserService = __decorate([
@@ -102,5 +277,10 @@ exports.UserService = UserService = __decorate([
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.CloudProvider)),
     __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.FirebaseProvider)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object])
+    __param(3, (0, tsyringe_1.inject)(tokens_1.TOKENS.FriendRequestRepository)),
+    __param(4, (0, tsyringe_1.inject)(tokens_1.TOKENS.FriendListRepository)),
+    __param(5, (0, tsyringe_1.inject)(tokens_1.TOKENS.BlockListRepository)),
+    __param(6, (0, tsyringe_1.inject)(tokens_1.TOKENS.CacheProvider)),
+    __param(7, (0, tsyringe_1.inject)(tokens_1.TOKENS.GroupRepository)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, friend_request_repository_1.FriendRequestRepository, friend_list_repository_1.FriendListRepository, block_list_repository_1.BlockListRepository, Object, group_repository_1.GroupRepository])
 ], UserService);

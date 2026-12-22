@@ -6,6 +6,10 @@ exports.redisDel = redisDel;
 exports.redisTtl = redisTtl;
 exports.redisExpire = redisExpire;
 exports.calcTtl = calcTtl;
+exports.redissAdd = redissAdd;
+exports.redissIsMember = redissIsMember;
+exports.redissMembers = redissMembers;
+exports.redissRem = redissRem;
 const logger_1 = require("../../pkg/logger/logger");
 const redisClient_js_1 = require("./redisClient.js");
 function errorMessage(error) {
@@ -59,4 +63,16 @@ async function redisExpire(key, expireInSeconds) {
 function calcTtl(expire) {
     const currentTime = Math.ceil(Date.now() / 1000);
     return Math.ceil(expire - currentTime);
+}
+function redissAdd(key, value) {
+    return redisClient_js_1.redisClient.sAdd(key, value);
+}
+function redissIsMember(key, value) {
+    return redisClient_js_1.redisClient.sIsMember(key, value);
+}
+function redissMembers(key) {
+    return redisClient_js_1.redisClient.sMembers(key);
+}
+function redissRem(key, value) {
+    return redisClient_js_1.redisClient.sRem(key, value);
 }

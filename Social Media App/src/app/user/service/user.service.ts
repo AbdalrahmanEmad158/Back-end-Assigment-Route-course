@@ -11,6 +11,12 @@ import { FriendRequestRepository } from "../repository/friend-request.repository
 import { BlockListRepository } from "../repository/block-list.repository";
 import { FriendListRepository } from "../repository/friend-list.repository";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
+import { CreateGroupDTO } from "../dto/dto";
+import { GroupRepository } from "../repository/group.repository";
+import { IGroup } from "../interfaces/group.interface";
+import { HydratedDocument, Types } from "mongoose";
+import { IFriendList } from "../interfaces/friend-list.interface";
+import { IUser } from "../interfaces/user.interface";
 
 @injectable()
 export class UserService{
@@ -20,8 +26,8 @@ export class UserService{
                 @inject(TOKENS.FriendRequestRepository) private readonly friendRequestRepository: FriendRequestRepository,
                    @inject(TOKENS.FriendListRepository) private readonly friendListRepository: FriendListRepository,
               @inject(TOKENS.BlockListRepository) private readonly blockListRepository: BlockListRepository,
-             @inject(TOKENS.CacheProvider) private readonly cacheProvider: ICacheProvider){}
-
+             @inject(TOKENS.CacheProvider) private readonly cacheProvider: ICacheProvider,
+               @inject(TOKENS.GroupRepository) private readonly groupRepository: GroupRepository){}
 
    
     uploadProfilePicture = async(file: Express.Multer.File,userId:string): Promise<void> =>{
@@ -258,4 +264,55 @@ console.log(friendRequest,"_____",userId)
         await this.cacheProvider.sRem(`friends:${userId}`, friendId);
         await this.cacheProvider.sRem(`friends:${friendId}`, userId);
     }
+ async createGroup(userId: string, createGroupDTO:CreateGroupDTO){
+    createGroupDTO.users?.push(userId)
+    createGroupDTO
+    const createGroupData = await this.groupRepository.createDocument(
+        {
+            name:createGroupDTO.name,
+            users:createGroupDTO.users,
+            roomId:crypto.randomUUID(),
+            admins:[userId]
+        }
+    )
+    return createGroupData
+ }
+
+ async getGroups(userId: string): Promise<HydratedDocument<IGroup>[]|null> {
+  const userObjectId = new Types.ObjectId(userId);
+  return this.groupRepository.findDocuments(
+    {users: userObjectId});
+}
+async getAllFreinds(userId: string): Promise<Partial<IFriendList>[]|null> {
+    const getAllFreinds = await this.friendListRepository.findDocuments({
+            $or: [
+                {userId: userId},
+                {friendId: userId}
+            ]
+        },
+        {},
+        {lean:true,
+            populate:
+            [
+                {path:"userId",select:"-password"},
+                {path:"friendId",select:"-password"}
+            ]
+        }
+    )
+          const result = getAllFreinds?.map(f=>{
+                
+              if ((f.userId as IUser)._id?.toString() == userId) {
+                const{userId,...rest} = f
+                return {...rest,friend:rest.friendId,friendId:undefined}
+              } 
+              else 
+              {
+                const{friendId,...rest} = f
+                return{...rest,friend:rest.userId,userId:undefined }
+              }
+             })
+
+return result
+}
+  
 } 

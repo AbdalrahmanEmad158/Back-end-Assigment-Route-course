@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.postChanged = exports.imageUnavailable = exports.imageTooLarge = exports.invalidImage = exports.conflictingImage = exports.emptyUpdate = exports.emptyPost = exports.notPostOwner = exports.postNotFound = void 0;
+exports.postNotCreated = exports.postChanged = exports.imageUnavailable = exports.imageTooLarge = exports.invalidImage = exports.conflictingImage = exports.emptyUpdate = exports.emptyPost = exports.notPostOwner = exports.postNotFound = void 0;
 const error_1 = require("../../lib/error/error");
 exports.postNotFound = new error_1.AppError("Post not found", 404);
 exports.notPostOwner = new error_1.AppError("Only the post author can modify this post", 403);
@@ -11,3 +11,4 @@ exports.invalidImage = new error_1.AppError("Provide one valid JPEG or PNG image
 exports.imageTooLarge = new error_1.AppError("Image exceeds 5 MB", 413);
 exports.imageUnavailable = new error_1.AppError("Post image storage unavailable", 502);
 exports.postChanged = new error_1.AppError("Post changed. Reload and try again", 409);
+exports.postNotCreated = new error_1.AppError("error when post create", 409);

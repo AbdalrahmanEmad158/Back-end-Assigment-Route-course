@@ -3,8 +3,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.graphQlAuthGuard = void 0;
 exports.authGuard = authGuard;
 const error_1 = require("../error/error");
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+const env_1 = require("../confiq/env");
 const errors_1 = require("../../app/auth/errors");
 const tokenTypes_Enums_1 = require("../enums/tokenTypes.Enums");
 const token_1 = require("../../app/auth/utils/token");
@@ -46,6 +49,22 @@ async function authGuard(req, res, next) {
         next(error);
     }
 }
+const graphQlAuthGuard = (context) => {
+    try {
+        const authorization = context.headers.authorization;
+        if (!authorization)
+            throw new error_1.AppError("Authorization required", 403);
+        const token = authorization.split(' ')[1];
+        if (!token)
+            throw errors_1.noTokenProvided;
+        const payload = jsonwebtoken_1.default.verify(token, env_1.env.jwt.userAccessSecret);
+        return payload;
+    }
+    catch (error) {
+        throw error;
+    }
+};
+exports.graphQlAuthGuard = graphQlAuthGuard;
 /*
 // صراحه صح
 import {noTokenProvided} from "../../app/auth/errors.js"
