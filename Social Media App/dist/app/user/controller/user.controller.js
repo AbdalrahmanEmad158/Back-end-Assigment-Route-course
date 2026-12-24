@@ -204,8 +204,30 @@ let UserController = class UserController {
     getAllFreinds = async (req, res, next) => {
         try {
             const userId = req.user?._id?.toString();
-            const freinds = await this.userService.getAllFreinds(userId);
-            res.json({ message: "get your friends successfully", success: true, data: { freinds } });
+            const friends = await this.userService.getAllFreinds(userId);
+            res.json({ message: "get your friends successfully", success: true, data: { friends } });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getPrivateMessges = async (req, res, next) => {
+        try {
+            const userId = req.user?._id?.toString();
+            const friendId = req.params.friendId;
+            const messages = await this.userService.getPrivateMessges(userId, friendId);
+            res.json({ message: "get Messges", success: true, data: { messages } });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getGroupMessges = async (req, res, next) => {
+        try {
+            const userId = req.user?._id?.toString();
+            const groupId = req.params.groupId;
+            const messages = await this.userService.getGroupMessges(userId, groupId);
+            res.json({ message: "get Messges", success: true, data: { messages } });
         }
         catch (error) {
             next(error);

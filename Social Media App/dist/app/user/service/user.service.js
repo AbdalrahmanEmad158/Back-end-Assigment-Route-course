@@ -27,6 +27,7 @@ const block_list_repository_1 = require("../repository/block-list.repository");
 const friend_list_repository_1 = require("../repository/friend-list.repository");
 const group_repository_1 = require("../repository/group.repository");
 const mongoose_1 = require("mongoose");
+const message_repository_1 = require("../repository/message.repository");
 let UserService = class UserService {
     userRepository;
     cloudProvider;
@@ -36,7 +37,8 @@ let UserService = class UserService {
     blockListRepository;
     cacheProvider;
     groupRepository;
-    constructor(userRepository, cloudProvider, fireBaseProvider, friendRequestRepository, friendListRepository, blockListRepository, cacheProvider, groupRepository) {
+    messageRepository;
+    constructor(userRepository, cloudProvider, fireBaseProvider, friendRequestRepository, friendListRepository, blockListRepository, cacheProvider, groupRepository, messageRepository) {
         this.userRepository = userRepository;
         this.cloudProvider = cloudProvider;
         this.fireBaseProvider = fireBaseProvider;
@@ -45,6 +47,7 @@ let UserService = class UserService {
         this.blockListRepository = blockListRepository;
         this.cacheProvider = cacheProvider;
         this.groupRepository = groupRepository;
+        this.messageRepository = messageRepository;
     }
     uploadProfilePicture = async (file, userId) => {
         const buffer = node_fs_1.default.readFileSync(file.path);
@@ -252,23 +255,82 @@ let UserService = class UserService {
                 { userId: userId },
                 { friendId: userId }
             ]
-        }, {}, {
+        }, {}, { lean: true,
             populate: [
                 { path: "userId", select: "-password" },
                 { path: "friendId", select: "-password" }
             ]
         });
-        getAllFreinds?.map(f => {
-            if (f.userId._id == userId) {
+        const result = getAllFreinds?.map(f => {
+            if (f.userId._id?.toString() == userId) {
                 const { userId, ...rest } = f;
-                return rest;
+                return { ...rest, friend: rest.friendId, friendId: undefined };
             }
             else {
                 const { friendId, ...rest } = f;
-                return rest;
+                return { ...rest, friend: rest.userId, userId: undefined };
             }
         });
-        return getAllFreinds;
+        return result;
+    }
+    /*
+    private messageHistory(filter: QueryFilter<IMessage>) {
+      return this.messageRepository.findDocuments(filter, {}, {
+        sort: { createdAt: 1, _id: 1 },
+        populate: [{ path: "from", select: "firstName lastName" }]
+      });
+    }
+    
+    async getPrivateMessges(userId: string, friendId: string) {
+      return this.messageHistory({
+        onModel: OnModel.User,
+        $or: [{ from: userId, to: friendId }, { from: friendId, to: userId }]
+      });
+    }
+    
+    async requireGroupMember(userId: string, groupId: string) {
+      if (!Types.ObjectId.isValid(groupId)) throw new AppError("Invalid group", 400);
+      const group = await this.groupRepository.findOneDocument({ _id: groupId, users: userId });
+      if (!group) throw new AppError("Group unavailable", 403);
+      return group;
+    }
+    
+    async getGroupMessges(userId: string, groupId: string) {
+      await this.requireGroupMember(userId, groupId);
+      return this.messageHistory({ to: groupId, onModel: OnModel.Group });
+    }
+    
+    
+       */
+    async getPrivateMessges(userId, friendId) {
+        const messages = await this.messageRepository.findDocuments({ $or: [
+                { from: userId, to: friendId },
+                { from: friendId, to: userId },
+            ]
+        }, {}, {
+            populate: [
+                { path: "from", select: "-password" },
+                { path: "to", select: "-password" }
+            ]
+        });
+        return messages;
+    }
+    async getGroupMessges(userId, groupId) {
+        const messages = await this.messageRepository.findDocuments({ to: groupId }, {}, {
+            populate: [
+                { path: "from", select: "-password" },
+            ]
+        });
+        return messages;
+    }
+    async saveMessage(userId, data) {
+        const msg = await this.messageRepository.createDocument({
+            from: userId,
+            to: data.to,
+            text: data.text,
+            onModel: data.onModel
+        });
+        return msg;
     }
 };
 exports.UserService = UserService;
@@ -282,5 +344,6 @@ exports.UserService = UserService = __decorate([
     __param(5, (0, tsyringe_1.inject)(tokens_1.TOKENS.BlockListRepository)),
     __param(6, (0, tsyringe_1.inject)(tokens_1.TOKENS.CacheProvider)),
     __param(7, (0, tsyringe_1.inject)(tokens_1.TOKENS.GroupRepository)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, friend_request_repository_1.FriendRequestRepository, friend_list_repository_1.FriendListRepository, block_list_repository_1.BlockListRepository, Object, group_repository_1.GroupRepository])
+    __param(8, (0, tsyringe_1.inject)(tokens_1.TOKENS.MessageRepository)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, friend_request_repository_1.FriendRequestRepository, friend_list_repository_1.FriendListRepository, block_list_repository_1.BlockListRepository, Object, group_repository_1.GroupRepository, message_repository_1.MessageRepository])
 ], UserService);

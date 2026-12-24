@@ -257,7 +257,7 @@ let AuthService = class AuthService {
         this.userRepository.findOneAndUpdateDocument({ _id: userExist._id }, { $addToSet: { FCMTokens: fcmToken } });
         await (0, redis_srvices_1.redisDel)(`revoke_all_sessions_${userExist._id}`);
         // this.fireBaseProvider.send(fcmToken,"social app","welcome back")
-        return (0, token_1.generateAuthTokens)(userExist);
+        return { tokens: (0, token_1.generateAuthTokens)(userExist), user: userExist };
     };
     verifyCode2StepVerification = async (email, code) => {
         return await this.baseCodeToUseOtp({

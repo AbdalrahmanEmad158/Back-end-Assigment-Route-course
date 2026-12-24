@@ -1,42 +1,71 @@
-import { Socket, Server } from "socket.io";
-import { Types } from "mongoose";
+import { Socket,Server } from "socket.io";
 import { container } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { UserService } from "../service/user.service";
 import { OnModel } from "../interfaces/message.interface";
 
-const userServices = container.resolve<UserService>(TOKENS.UserService);
+interface IprivateMessageSend{
+    text:string,
+    to:string
+}
 
-type Ack = (result: { ok: boolean; error?: string }) => void;
+interface IGroupMessageSend{
+    text:string,
+    groupId:string
+}
 
-export function registerChat(socket: Socket, io: Server) {
-    const userId = socket.data.user._id;
+const userServices = container.resolve<UserService>(TOKENS.UserService)
 
-    async function send(onModel: OnModel, to: string, text: string, ack?: Ack) {
-        const reply = typeof ack === "function" ? ack : () => {};
-        if (typeof to !== "string" || !Types.ObjectId.isValid(to) ||
-            typeof text !== "string" || !text.trim()) {
-            return reply({ ok: false, error: "Invalid message or recipient" });
-        }
 
-        try {
-            const group = onModel === OnModel.Group
-                ? await userServices.requireGroupMember(userId, to)
-                : null;
-            const recipients = group ? group.users : [userId, to];
-            const msg = await userServices.saveMessage(userId, { text: text.trim(), to, onModel });
-            await msg.populate("from", "firstName lastName");
+export async function registerChat(socket:Socket,io:Server){
+try {
+        let me ={id:socket.data.user._id}
 
-            // Each connection already joins its user room in initSocket.
-            io.to(recipients.map(id => "user:" + id))
-                .emit(group ? "group:message" : "private:message", msg);
-            reply({ ok: true });
-        } catch (error) {
-            console.error("Message delivery failed", error);
-            reply({ ok: false, error: "Could not deliver the message. Check the chat and retry." });
-        }
-    }
+socket.on('private:send',async(data:IprivateMessageSend)=>{
+    const msg = await userServices.saveMessage(me.id,{
+        text:data.text,
+        to:data.to,
+        onModel:OnModel.User
+    })
 
-    socket.on("private:send", (data, ack) => send(OnModel.User, data?.to, data?.text, ack));
-    socket.on("group:send", (data, ack) => send(OnModel.Group, data?.groupId, data?.text, ack));
+    await msg.populate("from","firstName lastName");
+
+    io.to([`user:${data.to}`,`user:${me.id}`])
+    .emit("private:message",msg)
+
+    console.log(data)
+})
+
+} catch (error) {
+    console.error(error)
+}
+
+
+let me ={id:socket.data.user._id}
+
+const groups = await userServices.getGroups(me.id)
+
+groups?.forEach((group)=>{
+    socket.join(`group:${group._id}`)
+})
+
+socket.on('group:send',async(data:IGroupMessageSend)=>{
+try {
+    const msg = await userServices.saveMessage(me.id,{
+        text:data.text,
+        to:data.groupId,
+        onModel:OnModel.Group
+    })
+
+    await msg.populate("from","firstName lastName");
+
+    io.to(`group:${data.groupId}`)
+    .emit("group:message",msg)
+
+    console.log(data)
+
+} catch (error) {
+    console.error(error)
+}
+})
 }

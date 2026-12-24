@@ -106,14 +106,9 @@ const UserSchema = new mongoose_1.Schema({
     // strict : true, strictQuery : true, validateBeforeSave : true,   => by default
     //optimisticConcurrency : true
 });
-/*
-
-userSchema.virtual("fullName").get(function() {
-  return `${this.firstName} ${this.lastName}`;
+UserSchema.virtual("fullName").get(function () {
+    return `${this.firstName} ${this.lastName}`;
 });
-
-
-userSchema.set("toJSON", { virtuals: true });
-userSchema.set("toObject", { virtuals: true });
-*/
+UserSchema.set("toJSON", { virtuals: true });
+UserSchema.set("toObject", { virtuals: true });
 exports.userModel = (0, mongoose_1.model)("User", UserSchema);

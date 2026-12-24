@@ -196,26 +196,31 @@ socket.on('typing', ({from, groupId}) => {
 });
 
 // ---------- Send ----------
+// ---------- Send ----------
 form.addEventListener('submit', (e) => {
     e.preventDefault();
+
     const text = input.value.trim();
+
     if (!text || !state.active) return;
 
-    if (!socket.connected) return alert('You are offline. Try again when connected.');
-    const {type, id, key} = state.active;
-    const event = type === 'group' ? 'group:send' : 'private:send';
-    const payload = type === 'group' ? {groupId: id, text} : {to: id, text};
+    if (!socket.connected) {
+        return alert('You are offline. Try again when connected.');
+    }
+
+    const {type, id} = state.active;
+
+    const event = type === 'group'
+        ? 'group:send'
+        : 'private:send';
+
+    const payload = type === 'group'
+        ? {groupId: id, text}
+        : {to: id, text};
+
+    socket.emit(event, payload);
 
     input.value = '';
-    socket.timeout(10000).emit(event, payload, (err, res) => {
-        if (!err && res?.ok) return;
-        const current = state.active?.key === key;
-        const draft = current ? input.value : drafts.get(key);
-        const restored = [text, draft].filter(Boolean).join(' ');
-        if (current) input.value = restored;
-        else drafts.set(key, restored);
-        alert(res?.error || 'Delivery not confirmed. Check the chat before retrying.');
-    });
 });
 
 let lastTyping = 0;

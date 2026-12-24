@@ -23,5 +23,7 @@ exports.userRouter.post('/block-user', guard_1.authGuard, userController.blockUs
 exports.userRouter.post('/un-block-user', guard_1.authGuard, userController.unBlockUser);
 exports.userRouter.post('/un-friend', guard_1.authGuard, userController.unFriend);
 exports.userRouter.post('/group', guard_1.authGuard, userController.createGroup);
-exports.userRouter.get('/group', guard_1.authGuard, userController.getMyGroups);
+exports.userRouter.get('/groups', guard_1.authGuard, userController.getMyGroups);
 exports.userRouter.get('/friends', guard_1.authGuard, userController.getAllFreinds);
+exports.userRouter.get('/messages/private/:friendId', guard_1.authGuard, userController.getPrivateMessges);
+exports.userRouter.get('/messages/group/:groupId', guard_1.authGuard, userController.getGroupMessges);

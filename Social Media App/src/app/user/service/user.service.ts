@@ -319,6 +319,7 @@ return result
 }
 
 
+/*
 private messageHistory(filter: QueryFilter<IMessage>) {
   return this.messageRepository.findDocuments(filter, {}, {
     sort: { createdAt: 1, _id: 1 },
@@ -345,7 +346,52 @@ async getGroupMessges(userId: string, groupId: string) {
   return this.messageHistory({ to: groupId, onModel: OnModel.Group });
 }
 
-async saveMessage(userId: string, data: { text: string, to: string, onModel: OnModel }) {
+
+   */
+
+
+
+async getPrivateMessges (userId:string,friendId:string){
+  const messages =await this.messageRepository.findDocuments(
+    {$or:
+        [
+            {from:userId,to:friendId},
+             {from:friendId,to:userId},
+
+        ]
+    },
+    {},
+    {
+        populate:[
+            {path:"from",select:"-password"},
+            {path:"to",select:"-password"}
+        ]
+    }
+)
+return messages
+
+}
+
+
+async getGroupMessges (userId:string,groupId:string){
+  const messages =await this.messageRepository.findDocuments(
+    { to:groupId},
+    {},
+    {
+        populate:[
+            {path:"from",select:"-password"},
+        ]
+    }
+)
+return messages
+
+}
+
+async saveMessage(userId: string, data: {
+    text: string,
+    to: string,
+    onModel: OnModel
+}) {
   const msg =await this.messageRepository.createDocument({
     from: userId,
     to: data.to,

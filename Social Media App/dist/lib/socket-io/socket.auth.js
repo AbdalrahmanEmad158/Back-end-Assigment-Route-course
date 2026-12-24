@@ -10,14 +10,14 @@ const socketAuth = (socket, next) => {
     try {
         const token = socket.handshake.auth.token;
         if (!token) {
-            return next(new Error("unauthrized"));
+            next(new Error("UNAUTHORIZED"));
         }
         const payload = jsonwebtoken_1.default.verify(token, env_1.env.jwt.userAccessSecret);
-        socket.data.user = payload;
+        socket.data.user = { ...payload, _id: payload.id };
         next();
     }
     catch (error) {
-        next(new Error("unauthrized"));
+        next(new Error("UNAUTHORIZED"));
     }
 };
 exports.socketAuth = socketAuth;
