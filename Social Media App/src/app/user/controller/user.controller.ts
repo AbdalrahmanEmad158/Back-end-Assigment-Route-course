@@ -172,6 +172,34 @@ export class UserController {
     next(error);
   }
 }
+
+
+
+ getPrivateMessges = async (req: Request, res: Response, next: NextFunction) : Promise<void> => {
+  try {
+   
+    const userId  = req.user?._id?.toString();
+    const friendId  = req.params.friendId;
+    const messages = await this.userService.getPrivateMessges(userId!,friendId as string);
+    res.json({message: "get Messges", success: true, data: {messages}});
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+
+ getGroupMessges = async (req: Request, res: Response, next: NextFunction) : Promise<void> => {
+  try {
+   
+    const userId  = req.user?._id?.toString();
+    const groupId  = req.params.groupId;
+    const messages = await this.userService.getGroupMessges(userId!,groupId as string);
+    res.json({message: "get Messges", success: true, data: {messages}});
+  } catch (error) {
+    next(error);
+  }
+}
 }
 
 

@@ -14,9 +14,11 @@ import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 import { CreateGroupDTO } from "../dto/dto";
 import { GroupRepository } from "../repository/group.repository";
 import { IGroup } from "../interfaces/group.interface";
-import { HydratedDocument, Types } from "mongoose";
+import { HydratedDocument, Types, QueryFilter } from "mongoose";
 import { IFriendList } from "../interfaces/friend-list.interface";
 import { IUser } from "../interfaces/user.interface";
+import { MessageRepository } from "../repository/message.repository";
+import { IMessage, OnModel } from "../interfaces/message.interface";
 
 @injectable()
 export class UserService{
@@ -27,7 +29,8 @@ export class UserService{
                    @inject(TOKENS.FriendListRepository) private readonly friendListRepository: FriendListRepository,
               @inject(TOKENS.BlockListRepository) private readonly blockListRepository: BlockListRepository,
              @inject(TOKENS.CacheProvider) private readonly cacheProvider: ICacheProvider,
-               @inject(TOKENS.GroupRepository) private readonly groupRepository: GroupRepository){}
+               @inject(TOKENS.GroupRepository) private readonly groupRepository: GroupRepository,
+              @inject(TOKENS.MessageRepository) private readonly messageRepository: MessageRepository){}
 
    
     uploadProfilePicture = async(file: Express.Multer.File,userId:string): Promise<void> =>{
@@ -314,5 +317,41 @@ async getAllFreinds(userId: string): Promise<Partial<IFriendList>[]|null> {
 
 return result
 }
-  
-} 
+
+
+private messageHistory(filter: QueryFilter<IMessage>) {
+  return this.messageRepository.findDocuments(filter, {}, {
+    sort: { createdAt: 1, _id: 1 },
+    populate: [{ path: "from", select: "firstName lastName" }]
+  });
+}
+
+async getPrivateMessges(userId: string, friendId: string) {
+  return this.messageHistory({
+    onModel: OnModel.User,
+    $or: [{ from: userId, to: friendId }, { from: friendId, to: userId }]
+  });
+}
+
+async requireGroupMember(userId: string, groupId: string) {
+  if (!Types.ObjectId.isValid(groupId)) throw new AppError("Invalid group", 400);
+  const group = await this.groupRepository.findOneDocument({ _id: groupId, users: userId });
+  if (!group) throw new AppError("Group unavailable", 403);
+  return group;
+}
+
+async getGroupMessges(userId: string, groupId: string) {
+  await this.requireGroupMember(userId, groupId);
+  return this.messageHistory({ to: groupId, onModel: OnModel.Group });
+}
+
+async saveMessage(userId: string, data: { text: string, to: string, onModel: OnModel }) {
+  const msg =await this.messageRepository.createDocument({
+    from: userId,
+    to: data.to,
+    text: data.text,
+    onModel: data.onModel
+  })
+  return msg
+}
+}

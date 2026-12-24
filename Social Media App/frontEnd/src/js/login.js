@@ -1,6 +1,6 @@
 // Already logged in? go straight to chat
 const API_BASE_URL = "http://localhost:3000"; 
-if (localStorage.getItem('token')) location.href = '/chat.html';
+if (localStorage.getItem('token')) location.href = `http://127.0.0.1:5500/frontEnd/src/chat.html`;
 
 const form = document.getElementById('loginForm');
 const errorEl = document.getElementById('error');

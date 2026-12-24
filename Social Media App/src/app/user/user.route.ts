@@ -41,3 +41,5 @@ userRouter.post('/un-friend', authGuard, userController.unFriend);
 userRouter.post('/group', authGuard, userController.createGroup);
 userRouter.get('/groups', authGuard, userController.getMyGroups)
 userRouter.get('/friends', authGuard, userController.getAllFreinds)
+userRouter.get('/messages/private/:friendId', authGuard, userController.getPrivateMessges)
+userRouter.get('/messages/group/:groupId', authGuard, userController.getGroupMessges)

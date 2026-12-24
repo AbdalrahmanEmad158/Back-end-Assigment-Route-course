@@ -1,6 +1,6 @@
 import { ExtendedError, Socket } from "socket.io"
 import { env } from "../confiq/env"
-import jwt,{ JsonWebTokenError } from "jsonwebtoken"
+import jwt,{ JsonWebTokenError, JwtPayload } from "jsonwebtoken"
 
 export const socketAuth = (socket:Socket,next:(err?:ExtendedError|undefined)=>void)=>{
      try {
@@ -8,8 +8,8 @@ export const socketAuth = (socket:Socket,next:(err?:ExtendedError|undefined)=>vo
         if (!token) {
           next(new Error("UNAUTHORIZED"))
         }
-        const payload = jwt.verify(token,env.jwt.userAccessSecret)
-        socket.data.user = payload  
+        const payload = jwt.verify(token,env.jwt.userAccessSecret) as JwtPayload
+        socket.data.user = {...payload,_id:payload.id}
         next()
      } catch (error) {
     next(new Error("UNAUTHORIZED"))

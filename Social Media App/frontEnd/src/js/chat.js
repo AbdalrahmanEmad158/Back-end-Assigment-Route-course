@@ -11,6 +11,10 @@ const state = {
     unread: {}, // key -> count
 };
 const keyOf = (type, id) => `${type}:${id}`;
+const idOf = value => typeof value === 'string' ? value : value?._id ?? value?.id;
+const myId = idOf(me);
+const isMine = msg => Boolean(myId) && idOf(msg.from) === myId;
+const drafts = new Map();
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -31,9 +35,15 @@ $('logoutBtn').addEventListener('click', logout);
 
 // ---------- HTTP helper ----------
 async function api(path) {
-    const res = await fetch(`${API_BASE_URL}${path}`, {headers: {Authorization: `Bearer ${token}`}});
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+        credentials: 'omit',
+        headers: {Authorization: `Bearer ${token}`}
+    });
+ 
     if (res.status === 401) return logout();
-    return res.json();
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Request failed');
+    return data;
 }
 
 // ---------- Render ----------
@@ -62,25 +72,35 @@ function renderLists() {
 }
 
 function appendMessage(msg) {
+    if (typeof msg?.text !== 'string') return;
+    const id = idOf(msg);
+    if (id && state.active.rendered.has(id)) return;
+    if (id) state.active.rendered.add(id);
     const div = document.createElement('div');
-    const mine = msg.from._id === me.id;
+    const mine = isMine(msg);
     div.className = `msg ${mine ? 'mine' : ''}`;
 
     const meta = document.createElement('div');
     meta.className = 'meta';
-    const time = new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-    meta.textContent = mine ? time : `${msg.from.userName} · ${time}`;
+    const date = new Date(msg.createdAt);
+    const time = Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    const sender = [msg.from?.firstName, msg.from?.lastName].filter(Boolean).join(' ')
+        || msg.from?.name || 'Unknown sender';
+    meta.textContent = mine ? time : [sender, time].filter(Boolean).join(' · ');
 
     const text = document.createElement('div');
+    text.dir = 'auto';
     text.textContent = msg.text; // textContent => safe from XSS
 
     div.append(meta, text);
     messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
 async function openChat(type, id, name) {
-    state.active = {type, id, name};
+    if (state.active) drafts.set(state.active.key, input.value);
+    const chat = {type, id, name, key: keyOf(type, id), rendered: new Set(), pending: []};
+    state.active = chat;
+    input.value = drafts.get(chat.key) || '';
     state.unread[keyOf(type, id)] = 0;
     $('chatTitle').textContent = type === 'group' ? `# ${name}` : name;
     typingEl.textContent = '';
@@ -89,15 +109,33 @@ async function openChat(type, id, name) {
 
     messagesEl.innerHTML = '';
 
-    const history = await api(`/api/message/${type}/${id}`);
-    (history || []).forEach(appendMessage);
     input.focus();
+    let history = [];
+    try {
+        const result = await api(`/api/user/messages/${type}/${id}`);
+        const messages = result?.data?.messages ?? [];
+        if (!Array.isArray(messages)) throw new Error('Invalid history');
+        history = messages;
+    } catch (error) {
+        if (state.active !== chat) return;
+        messagesEl.textContent = 'Unable to load messages. Reopen the conversation to retry.';
+    }
+    if (state.active !== chat) return;
+    history.concat(chat.pending)
+        .sort((a, b) => Date.parse(a?.createdAt) - Date.parse(b?.createdAt))
+        .forEach(appendMessage);
+    chat.pending = null;
+    messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
 // ---------- Socket ----------
 const socket = io(`${API_BASE_URL}`,{auth: {token}});
 
-socket.on('connect', () => setStatus(true));
+socket.on('connect', () => {
+    setStatus(true);
+    const chat = state.active;
+    if (chat) openChat(chat.type, chat.id, chat.name);
+});
 socket.on('disconnect', () => setStatus(false));
 socket.on("connect_error", (err) => {
     console.error("Socket connection error:", err.message);
@@ -115,12 +153,18 @@ function setStatus(online) {
 
 function handleIncoming(type, msg) {
     // For private chats, the "other side" is whoever isn't me
-    const chatId = type === 'group' ? msg.to : msg.from.id === me.id ? msg.to : msg.from.id;
+    if (typeof msg?.text !== 'string') return;
+    const chatId = idOf(type === 'group' || isMine(msg) ? msg.to : msg.from);
+    if (!chatId) return;
 
     if (state.active?.type === type && state.active.id === chatId) {
-        appendMessage(msg);
+        if (state.active.pending) state.active.pending.push(msg);
+        else {
+            appendMessage(msg);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
         typingEl.textContent = '';
-    } else {
+    } else if (!isMine(msg)) {
         const k = keyOf(type, chatId);
         state.unread[k] = (state.unread[k] || 0) + 1;
         renderLists();
@@ -157,16 +201,21 @@ form.addEventListener('submit', (e) => {
     const text = input.value.trim();
     if (!text || !state.active) return;
 
-    const {type, id} = state.active;
+    if (!socket.connected) return alert('You are offline. Try again when connected.');
+    const {type, id, key} = state.active;
     const event = type === 'group' ? 'group:send' : 'private:send';
     const payload = type === 'group' ? {groupId: id, text} : {to: id, text};
 
-    // The ack callback = server confirmation
-    socket.emit(event, payload, (res) => {
-        if (!res.ok) return alert(res.error);
-        // Group messages come back through the room broadcast; private ones too (sender room).
-    });
     input.value = '';
+    socket.timeout(10000).emit(event, payload, (err, res) => {
+        if (!err && res?.ok) return;
+        const current = state.active?.key === key;
+        const draft = current ? input.value : drafts.get(key);
+        const restored = [text, draft].filter(Boolean).join(' ');
+        if (current) input.value = restored;
+        else drafts.set(key, restored);
+        alert(res?.error || 'Delivery not confirmed. Check the chat before retrying.');
+    });
 });
 
 let lastTyping = 0;
@@ -202,9 +251,6 @@ input.addEventListener('input', () => {
             name: group.name,
             membersCount: group.users.length
         }));
-
-        console.log('Friends:', state.friends);
-        console.log('Groups:', state.groups);
 
         renderLists();
 
