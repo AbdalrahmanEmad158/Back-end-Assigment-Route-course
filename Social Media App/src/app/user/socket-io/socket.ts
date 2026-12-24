@@ -41,7 +41,7 @@ socket.on('private:send',async(data:IprivateMessageSend)=>{
 }
 
 
-let me ={id:socket.data.user._id}
+let me ={id:socket.data.user._id,userName:socket.data.user.name}
 
 const groups = await userServices.getGroups(me.id)
 
@@ -67,5 +67,21 @@ try {
 } catch (error) {
     console.error(error)
 }
+})
+
+
+
+
+
+
+
+socket.on("typing",async(data:{to?:string,groupId?:string})=>{
+    if (data.to) {
+         socket.to(`user:${data.to}`).emit("typing",{from:{id:me.id,name:me.userName}})
+    }
+    else if (data.groupId) {
+        socket.to(`group:${data.groupId}`).emit("typing",{from:{id:me.id,name:me.userName},groupId:data.groupId})
+    }
+    
 })
 }
